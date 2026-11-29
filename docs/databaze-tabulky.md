@@ -577,8 +577,8 @@ Tabulka `core_blokaceprihlaseni` – blokace přihlášení.
 |:--|:--|:--|:--|
 | `id` | celé číslo, PK | ano |  |
 | `uzivatelske_jmeno` | text (150), unikátní | ano | uživatelské jméno |
-| `neuspesne_pokusy` | PositiveSmallIntegerField | ano | neúspěšné pokusy od poslední blokace (výchozí 0) |
-| `pocet_blokaci` | PositiveSmallIntegerField | ano | počet blokací (výchozí 0) |
+| `neuspesne_pokusy` | celé kladné číslo | ano | neúspěšné pokusy od poslední blokace (výchozí 0) |
+| `pocet_blokaci` | celé kladné číslo | ano | počet blokací (výchozí 0) |
 | `blokovano_do` | datum a čas | ne | blokováno do |
 | `posledni_pokus` | datum a čas | ano | poslední neúspěšný pokus |
 

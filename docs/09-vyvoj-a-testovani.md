@@ -4,7 +4,7 @@ Tato stránka je pro toho, kdo chce aplikaci upravovat nebo ověřit, že funguj
 
 ## Spuštění pro vývoj (bez Dockeru, SQLite)
 
-Potřeba je Python 3.12 nebo novější. Ve složce projektu:
+Potřeba je Python 3.10 nebo novější (testováno na 3.10; kontejner v Dockeru používá vlastní Python 3.12). Ve složce projektu:
 
 ```bat
 python -m venv .venv
