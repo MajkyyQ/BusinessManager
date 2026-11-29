@@ -12,7 +12,7 @@ django.setup()
 from django.apps import apps
 from django.db import models
 TYP = {"CharField": "text ({n})", "TextField": "dlouhý text", "BooleanField": "logická hodnota", "DateTimeField": "datum a čas", "DateField": "datum",
-       "DecimalField": "desetinné ({d},{p})", "BigAutoField": "celé číslo, PK", "IntegerField": "celé číslo", "PositiveIntegerField": "celé kladné číslo",
+       "DecimalField": "desetinné ({d},{p})", "BigAutoField": "celé číslo, PK", "IntegerField": "celé číslo", "PositiveIntegerField": "celé kladné číslo", "PositiveSmallIntegerField": "celé kladné číslo",
        "BigIntegerField": "velké celé číslo", "EmailField": "e-mail ({n})", "ImageField": "obrázek (cesta)", "FileField": "soubor (cesta)", "JSONField": "JSON"}
 ms = list(apps.get_app_config("core").get_models())
 o = ["# Referenční přehled tabulek a sloupců", "",
