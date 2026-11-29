@@ -9,7 +9,7 @@ Tento oddíl porovnává rozhraní aplikace se zásadami z~kapitoly~\ref{kap:uzi
 
 Obrazovka aplikace má tři pevné části. Nahoře je lišta s~logem a~názvem aplikace, přepínačem světlého a~tmavého režimu, jménem přihlášeného uživatele a~tlačítkem pro odhlášení. Vlevo je svislá navigace s~hlavními částmi aplikace: Pracovní plocha, Zakázky, Zákazníci, Zařízení, Dokumenty, Kalendář a~(jen pro uživatele s~oprávněním Nastavení) Nastavení. Zbytek obrazovky zabírá obsah zvolené části. Nad obsahem je drobečková navigace, která ukazuje, kde se uživatel nachází.
 
-Svislá navigace vlevo odpovídá doporučení Laubheimera: svislý seznam se rychle prohlíží a~lze do něj přidávat další položky \cite{Laubheimer2021}. To je pro aplikaci důležité, protože každý nový modul přidá do navigace novou položku. Navigaci lze sbalit jen na ikony, což Laubheimer připouští u~aplikací používaných denně. Ve výchozím stavu jsou proto vidět ikony i~textové popisky.
+Svislá navigace vlevo odpovídá doporučení Laubheimera: svislý seznam se rychle prohlíží a~lze do něj přidávat další položky \cite{Laubheimer2021}. To je pro aplikaci důležité, protože každý nový modul přidá do navigace novou položku. Navigaci lze sbalit jen na ikony, což Laubheimer připouští u~aplikací používaných denně \cite{Laubheimer2021}. Ve výchozím stavu jsou proto vidět ikony i~textové popisky.
 
 \subsection{Přehled rozhodnutí}
 
@@ -32,11 +32,11 @@ Drobečková navigace a~zvýrazněná položka menu & viditelnost stavu systému
 Hlášení po uložení nebo smazání & informativní zpětná vazba \cite{Shneiderman-pravidla} & splňuje \\
 Záznamy s~historií se jen deaktivují, změny se zapisují do historie & snadné vrácení akcí \cite{Shneiderman-pravidla}; nouzový východ \cite[s.~2331]{Sajedi2011} & splňuje \\
 Nastavení a~šablony vidí jen uživatel s~oprávněním Nastavení, ostatní tlačítka se skrývají podle role & postupné odhalování \cite{Nielsen-progressive}; skrýt funkce podle oprávnění \cite[s.~2331]{Sajedi2011} & splňuje \\
-Stav zakázky má barvu (volitelnou v~nastavení) i~text & barva jen jako doplněk \cite[s.~2329]{Sajedi2011}; WCAG 1.4.1 \cite{WCAG22} & splňuje \\
+Stav zakázky má barvu (volitelnou v~nastavení) i~text & barva jen jako doplněk \cite[s.~2329]{Sajedi2011}; \zk{WCAG} 1.4.1 \cite{WCAG22} & splňuje \\
 Aplikace obsahuje jen funkce, které firma potřebuje & minimalistický design \cite{Nielsen-heuristiky}; skrýt informace navíc \cite[s.~2332]{Sajedi2011} & splňuje \\
 Na stránce zakázky je zvýrazněn jeden doporučený další krok, ostatní tlačítka jsou ve skupinách & minimalismus a~hierarchie \cite{Nielsen-heuristiky}, \cite{Kaplan2021}; dialogy s~jasným zakončením \cite{Shneiderman-pravidla} & splňuje \\
 Nápověda u~složitějších formulářů & nápověda \cite[s.~2330]{Sajedi2011}, \cite{Nielsen-heuristiky} & splňuje \\
-Kontrast textu a~velikost klikacích prvků & WCAG 1.4.3 a~2.5.8 \cite{WCAG22} & splňuje \\
+Kontrast textu a~velikost klikacích prvků & \zk{WCAG} 1.4.3 a~2.5.8 \cite{WCAG22} & splňuje \\
 Nevratné akce se potvrzují v~okně aplikace s~jasnou otázkou a~pojmenovaným tlačítkem & předcházet chybám \cite{Shneiderman-pravidla}; potvrzení nevratné akce \cite[s.~2331--2332]{Sajedi2011} & splňuje \\
 Chybný údaj ve formuláři se hlásí česky u~políčka s~příkladem správného zápisu & pomoc s~rozpoznáním a~opravou chyb \cite{Nielsen-heuristiky} & splňuje \\
 \hline

@@ -20,7 +20,7 @@ Jedná se o~uživatele bez specializovaných IT znalostí, proto je nutné klás
 
 \section{Obecné heuristiky použitelnosti}\label{sec:ui-heuristiky}
 
-Nejrozšířenějším souborem zásad pro návrh rozhraní je deset heuristik použitelnosti, které sestavil Jakob Nielsen. Jde o~obecná pravidla, ne o~konkrétní návod, a~používají se i~pro hodnocení hotových rozhraní \cite{Nielsen-heuristiky}:
+Nejrozšířenějším souborem zásad pro návrh rozhraní je deset heuristik použitelnosti, které sestavil Jakob Nielsen \cite{Nielsen-heuristiky}. Jde o~obecná pravidla, ne o~konkrétní návod, a~používají se i~pro hodnocení hotových rozhraní \cite{Nielsen-heuristiky}:
 \begin{enumerate}
 \item \textbf{Viditelnost stavu systému.} Uživatel má vždy vědět, co se děje, a~dostat včas zpětnou vazbu.
 \item \textbf{Shoda systému s~reálným světem.} Rozhraní používá slova a~pojmy, které uživatel zná, a~informace řadí v~přirozeném pořadí.
@@ -36,7 +36,7 @@ Nejrozšířenějším souborem zásad pro návrh rozhraní je deset heuristik p
 
 Podobný soubor tvoří \emph{osm zlatých pravidel} Bena Shneidermana: usilovat o~konzistenci, usilovat o~univerzální použitelnost, poskytovat informativní zpětnou vazbu, navrhovat dialogy s~jasným zakončením, předcházet chybám, umožnit snadné vrácení akcí, ponechat uživateli kontrolu a~snižovat zátěž krátkodobé paměti \cite{Shneiderman-pravidla}. Wong ukazuje, že se obě sady pravidel z~velké části překrývají a~dohromady tvoří praktická \enquote{pravidla palce} pro návrh rozhraní \cite{Wong2025}.
 
-Kaplan ukazuje, jak se heuristiky uplatní ve složitých podnikových aplikacích. Konzistenci dokládá příkladem, kdy je hlavní akce pro vytvoření nové položky ve všech pracovních prostorech na stejném místě, v~pravém horním rohu, a~vypadá stejně \cite{Kaplan2021}. K~minimalismu uvádí, že každá informace navíc soupeří s~informacemi důležitými a~ztěžuje jejich vyhledání. Zřídka používaná nastavení proto doporučuje skrýt, dokud nejsou potřeba \cite{Kaplan2021}.
+Kaplan ukazuje, jak se heuristiky uplatní ve složitých podnikových aplikacích \cite{Kaplan2021}. Konzistenci dokládá příkladem, kdy je hlavní akce pro vytvoření nové položky ve všech pracovních prostorech na stejném místě, v~pravém horním rohu, a~vypadá stejně \cite{Kaplan2021}. K~minimalismu uvádí, že každá informace navíc soupeří s~informacemi důležitými a~ztěžuje jejich vyhledání. Zřídka používaná nastavení proto doporučuje skrýt, dokud nejsou potřeba \cite{Kaplan2021}.
 
 \section{Zásady přehlednosti a~jednoduchosti}\label{sec:ui-prehlednost}
 
@@ -48,7 +48,7 @@ Důležitým aspektem je také logické členění obrazovek a~jednoznačné roz
 
 \section{Základní principy použitelnosti a~UX}\label{sec:ui-principy}
 
-Návrh uživatelského rozhraní vychází ze základních principů použitelnosti a~uživatelské zkušenosti (UX). Mezi klíčové principy patří konzistence, srozumitelné ovládání a~předvídatelné chování aplikace.
+Návrh uživatelského rozhraní vychází ze základních principů použitelnosti a~uživatelské zkušenosti (\zk{UX}). Mezi klíčové principy patří konzistence, srozumitelné ovládání a~předvídatelné chování aplikace.
 
 Konzistence znamená jednotné používání ovládacích prvků, barev, ikon a~terminologie napříč celou aplikací \cite{Nielsen-heuristiky}. Díky tomu si uživatel rychle vytváří mentální model práce se systémem a~minimalizuje se riziko chyb. Sajedi et~al.\ dodávají, že barva má sloužit jen jako doplňkové vodítko a~informace nesmí záviset jen na ní \cite[s.~2329]{Sajedi2011}.
 
@@ -58,11 +58,11 @@ Uživatel má mít nad aplikací kontrolu. Má mít možnost akci zrušit nebo v
 
 \section{Navigace}\label{sec:ui-navigace}
 
-Navigace má uživateli ukázat, kde se v~aplikaci nachází a~kam může pokračovat \cite[s.~2332--2333]{Sajedi2011}. Laubheimer doporučuje pro desktopové rozhraní svislou navigaci v~levé části obrazovky. Pojme více položek než vodorovná lišta, lze ji rozšiřovat bez přepracování celé struktury a~svislý seznam se rychleji prohlíží, protože uživatelé se nejčastěji dívají do levé poloviny obrazovky. Ikony bez textových popisků nedoporučuje, protože jsou nejednoznačné. Navigace sbalená jen na ikony je podle něj přijatelná u~aplikací používaných denně, kde se uživatelé položky naučí, ne však u~občas navštěvovaných webů \cite{Laubheimer2021}.
+Navigace má uživateli ukázat, kde se v~aplikaci nachází a~kam může pokračovat \cite[s.~2332--2333]{Sajedi2011}. Laubheimer doporučuje pro desktopové rozhraní svislou navigaci v~levé části obrazovky \cite{Laubheimer2021}. Pojme více položek než vodorovná lišta, lze ji rozšiřovat bez přepracování celé struktury a~svislý seznam se rychleji prohlíží, protože uživatelé se nejčastěji dívají do levé poloviny obrazovky. Ikony bez textových popisků nedoporučuje, protože jsou nejednoznačné. Navigace sbalená jen na ikony je podle něj přijatelná u~aplikací používaných denně, kde se uživatelé položky naučí, ne však u~občas navštěvovaných webů \cite{Laubheimer2021}.
 
 \section{Přístupnost}\label{sec:ui-pristupnost}
 
-Pravidla přístupnosti webového obsahu WCAG~2.2 stanovují měřitelná kritéria, která pomáhají i~uživatelům se slabším zrakem nebo menší zručností \cite{WCAG22}. Pro aplikaci tohoto typu jsou podstatná zejména tato kritéria:
+Pravidla přístupnosti webového obsahu \zk{WCAG}~2.2 stanovují měřitelná kritéria, která pomáhají i~uživatelům se slabším zrakem nebo menší zručností \cite{WCAG22}. Pro aplikaci tohoto typu jsou podstatná zejména tato kritéria:
 \begin{itemize}
 \item \textbf{1.4.1 Použití barvy} -- barva nesmí být jediným prostředkem, který nese informaci;
 \item \textbf{1.4.3 Kontrast} -- běžný text musí mít vůči pozadí kontrastní poměr alespoň 4,5\,:\,1;

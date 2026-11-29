@@ -18,8 +18,8 @@ Práce a materiál & detail zakázky, Nastavení $\rightarrow$ Katalogy \\
 Cenová nabídka, faktura a platby & detail zakázky, Dokumenty \\
 Přijaté objednávky & detail zakázky, Dokumenty \\
 Zakázkový list a výsledné dokumenty & detail zakázky, náhled dokumentu \\
-Export faktury do ISDOC & náhled a detail faktury \\
-Přijaté faktury & Dokumenty $\rightarrow$ Přijatá faktura z~ISDOC \\
+Export faktury do \zk{ISDOC} & náhled a detail faktury \\
+Přijaté faktury & Dokumenty $\rightarrow$ Přijatá faktura z~\zk{ISDOC} \\
 Šablony dokumentů a číslování dokladů & Nastavení $\rightarrow$ Dokumenty \\
 Pracovní plocha & úvodní stránka, detail zakázky \\
 Kalendář & Kalendář \\
@@ -77,7 +77,7 @@ Evidence provedených prací a~použitého materiálu je podkladem pro ocenění
 
 Nabídka i~faktura se vytvoří z~pracovní plochy zakázky. Formulář ukáže náhled položek, které budou převzaty, včetně součtů. Každá práce se stane položkou s~množstvím 1, každý materiál položkou s~množstvím, jednotkou a~cenou; chybějící sazbu DPH doplní výchozí sazba firmy. Položky vznikají jen ze zakázky, ručně se do vystaveného dokladu nepřidávají. Doklad dostane číslo podle číselné řady, kterou si firma nastaví podle vzoru (například \texttt{Fa0001} nebo \texttt{001-04-11/2026}), a~uloží si kopii údajů zákazníka. Nabídka přebírá pořadové číslo zakázky, další nabídka ke stejné zakázce dostane příponu (například \texttt{2026-048-2}). Po vytvoření nabídky aplikace nabídne pokračovat do zakázky nebo rovnou na fakturu. Spolu s~fakturou se založí platba ve stavu \enquote{Čeká na zaplacení}, kterou uživatel po úhradě jedním tlačítkem označí jako zaplacenou; obě události se zapíší do kalendáře.
 
-Zákazník může zaplatit i~přímo při vyzvednutí zařízení bez faktury, typicky jen poplatek za diagnostiku, když se zařízení neopravuje. Tlačítko \enquote{Vydat zákazníkovi} proto otevře okno se dvěma volbami (obrázek~\ref{obr:bm-platba-na-miste}). Při volbě \enquote{Zaplaceno na místě bez faktury} uživatel potvrdí částku (předvyplní se součet práce a~materiálu s~DPH), zvolí způsob platby (hotově, QR kódem nebo kartou) a~může doplnit poznámku. Aplikace pak v~jedné databázové transakci založí platbu ve stavu \enquote{Zaplaceno} navázanou jen na zakázku a~zakázku vydá. Platba se zapíše do historie zakázky i~do kalendáře a~na pracovní ploše zakázky se zobrazí u~stavu. Volba \enquote{Bez platby na místě} slouží pro placení fakturou, záruční opravu nebo opravu zdarma. U~vydané zakázky bez faktury lze platbu zapsat i~dodatečně.
+Zákazník může zaplatit i~přímo při vyzvednutí zařízení bez faktury, typicky jen poplatek za diagnostiku, když se zařízení neopravuje. Tlačítko \enquote{Vydat zákazníkovi} proto otevře okno se dvěma volbami (obrázek~\ref{obr:bm-platba-na-miste}). Při volbě \enquote{Zaplaceno na místě bez faktury} uživatel potvrdí částku (předvyplní se součet práce a~materiálu s~DPH), zvolí způsob platby (hotově, \zk{QR} kódem nebo kartou) a~může doplnit poznámku. Aplikace pak v~jedné databázové transakci založí platbu ve stavu \enquote{Zaplaceno} navázanou jen na zakázku a~zakázku vydá. Platba se zapíše do historie zakázky i~do kalendáře a~na pracovní ploše zakázky se zobrazí u~stavu. Volba \enquote{Bez platby na místě} slouží pro placení fakturou, záruční opravu nebo opravu zdarma. U~vydané zakázky bez faktury lze platbu zapsat i~dodatečně.
 
 \begin{figure}[H]
 \centering
@@ -89,10 +89,10 @@ Jak se data zakázky převedou na doklad a~dále na dokument, popisuje oddíl~\r
 
 \subsection{Výsledné dokumenty}
 
-Zakázkový list, nabídku i~fakturu lze zobrazit v~náhledu, vytisknout nebo stáhnout jako PDF s~názvem podle firemních zvyklostí. Volba \enquote{Změnit šablonu} zobrazí miniatury všech šablon daného typu a~kliknutím se dokument zobrazí v~jiné šabloně. Fakturu lze stáhnout i~jako elektronickou fakturu ISDOC. Systém šablon popisuje oddíl~\ref{sec:sablony}.
+Zakázkový list, nabídku i~fakturu lze zobrazit v~náhledu, vytisknout nebo stáhnout jako PDF s~názvem podle firemních zvyklostí. Volba \enquote{Změnit šablonu} zobrazí miniatury všech šablon daného typu a~kliknutím se dokument zobrazí v~jiné šabloně. Fakturu lze stáhnout i~jako elektronickou fakturu \zk{ISDOC}. Systém šablon popisuje oddíl~\ref{sec:sablony}.
 
 \subsection{Přijaté faktury a kalendář}\label{sec:prijate-faktury}
 
-Faktury od dodavatelů uživatel nahraje jako soubor ISDOC. Aplikace z~něj přečte údaje faktury a~dodavatele, dodavatele dohledá v~evidenci nebo založí, upozorní na duplicitní fakturu a~uloží záznam s~původním souborem. Do kalendáře se zapíše doručení, splatnost a~po úhradě i~zaplacení. Fakturu, která přišla jen na papíře, lze zadat ručně.
+Faktury od dodavatelů uživatel nahraje jako soubor \zk{ISDOC}. Aplikace z~něj přečte údaje faktury a~dodavatele, dodavatele dohledá v~evidenci nebo založí, upozorní na duplicitní fakturu a~uloží záznam s~původním souborem. Do kalendáře se zapíše doručení, splatnost a~po úhradě i~zaplacení. Fakturu, která přišla jen na papíře, lze zadat ručně.
 
-Kalendář sdružuje automatické události (přijetí a~vydání zakázek, vystavení a~zaplacení faktur, splatnost přijatých faktur) s~ručně zadanými termíny. Lze ho zobrazit po měsících, týdnech nebo dnech a~filtrovat podle typu události a~zaměstnance. V~měsíčním zobrazení se u~dne ukážou nejvýše tři události, kliknutím na den se otevře okno se všemi událostmi dne. Vlastní událost lze rychle přidat tlačítkem \enquote{+} přímo u~dne.
+Kalendář sdružuje automatické události (přijetí a~vydání zakázek, vystavení a~zaplacení faktur, splatnost přijatých faktur) s~ručně zadanými termíny. Lze ho zobrazit po měsících, týdnech nebo dnech a~filtrovat podle typu události a~zaměstnance. V~měsíčním zobrazení se u~dne ukážou nejvýše tři události, kliknutím na den se otevře okno se všemi událostmi dne. Vlastní událost lze rychle přidat tlačítkem \enquote{+} přímo u~dne. Kromě začátku může mít i~nepovinný konec, takže zaměstnanec předem zapíše například dovolenou od 12.~do 18.~prosince nebo naplánuje práci na zakázce na několik dní. Taková událost se v~kalendáři ukáže jako souvislý barevný pruh přes všechny dny rozsahu. Zakázka ani zaměstnanec u~ní nejsou povinní a~kdo událost zapsal, se uloží automaticky. Barvu vlastní události uživatel vybere z~osmi barev, nebo ji nechá přidělit náhodně; všechny barvy mají s~bílým textem dostatečný kontrast. Tento požadavek vzešel ze zkušebního provozu od zaměstnance firmy.

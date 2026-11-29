@@ -10,7 +10,7 @@ Tato kapitola popisuje, jak obecně probíhá servisní zakázka a~fakturace, ja
 
 \section{Servisní zakázka jako cyklus událostí}\label{sec:zakazka-cyklus}
 
-Servisní zakázkou se v~této práci rozumí požadavek zákazníka na diagnostiku a~opravu zařízení, který firma přijme, zpracuje a~vyúčtuje. Z~pohledu informačního systému jde o~obdobu prodejního procesu, jak ho popisují Monk a~Wagner. Prodejní modul systému SAP ERP chápe prodej jako \emph{cyklus událostí} a~rozlišuje až šest událostí: předprodejní činnosti, zpracování objednávky, zajištění zásob, dodání, fakturaci a~platbu \cite[s.~56]{MonkWagner2013}. Každá událost se zaznamenává do společné databáze, takže na ni mohou navazovat další kroky \cite[s.~56]{MonkWagner2013}.
+Servisní zakázkou se v~této práci rozumí požadavek zákazníka na diagnostiku a~opravu zařízení, který firma přijme, zpracuje a~vyúčtuje. Z~pohledu informačního systému jde o~obdobu prodejního procesu, jak ho popisují Monk a~Wagner \cite{MonkWagner2013}. Prodejní modul systému \zk{SAP} \zk{ERP} chápe prodej jako \emph{cyklus událostí} a~rozlišuje až šest událostí: předprodejní činnosti, zpracování objednávky, zajištění zásob, dodání, fakturaci a~platbu \cite[s.~56]{MonkWagner2013}. Každá událost se zaznamenává do společné databáze, takže na ni mohou navazovat další kroky \cite[s.~56]{MonkWagner2013}.
 
 V~servisní firmě mají tyto události přirozený protějšek:
 \begin{itemize}
@@ -21,7 +21,7 @@ V~servisní firmě mají tyto události přirozený protějšek:
 \item \textbf{fakturace a~platba} zůstávají beze změny.
 \end{itemize}
 
-Monk a~Wagner rozlišují mezi poptávkou a~nabídkou. Nabídka je písemný a~závazný dokument: prodávající se v~ní zavazuje, že zákazník po stanovenou dobu získá plnění za nabídnutou cenu. Poptávka je jen sdělení ceny bez záruky \cite[s.~56]{MonkWagner2013}. Pro servisní firmu z~toho plyne, že nabídka musí vycházet z~přesných údajů o~provedených pracích a~materiálu, protože se jí firma zavazuje.
+Monk a~Wagner rozlišují mezi poptávkou a~nabídkou \cite[s.~56]{MonkWagner2013}. Nabídka je písemný a~závazný dokument: prodávající se v~ní zavazuje, že zákazník po stanovenou dobu získá plnění za nabídnutou cenu. Poptávka je jen sdělení ceny bez záruky \cite[s.~56]{MonkWagner2013}. Pro servisní firmu z~toho plyne, že nabídka musí vycházet z~přesných údajů o~provedených pracích a~materiálu, protože se jí firma zavazuje.
 
 \section{Doklady v~průběhu zakázky}\label{sec:zakazka-doklady}
 
@@ -39,14 +39,37 @@ Pokud je firma plátcem DPH, je faktura \emph{daňovým dokladem} a~musí obsaho
 
 \section{Problémy nepropojené evidence}\label{sec:zakazka-problemy}
 
-Monk a~Wagner ukazují problémy firmy, jejíž oddělení používají samostatné, nepropojené evidence. Údaje z~nabídky se nedostanou do zákaznické databáze, zákazník je proto musí opakovat a~může vzniknout duplicitní objednávka. Ručně psané formuláře mohou být nečitelné \cite[s.~53]{MonkWagner2013}. Stejné problémy se objevují i~v~malé servisní firmě, která vede zakázky v~papírové evidenci a~doklady v~samostatných tabulkách.
+Monk a~Wagner ukazují problémy firmy, jejíž oddělení používají samostatné, nepropojené evidence \cite[s.~53]{MonkWagner2013}. Údaje z~nabídky se nedostanou do zákaznické databáze, zákazník je proto musí opakovat a~může vzniknout duplicitní objednávka. Ručně psané formuláře mohou být nečitelné \cite[s.~53]{MonkWagner2013}. Stejné problémy se objevují i~v~malé servisní firmě, která vede zakázky v~papírové evidenci a~doklady v~samostatných tabulkách.
 
-Podobně popisují situaci přehledové studie systémů pro správu dokumentů (DMS). Anggraini et~al.\ uvádějí, že v~mnoha odvětvích se opakují stejné potíže: dokumenty nejsou uložené na jednom místě a~obtížně se dohledávají a~papírové dokumenty se mohou poškodit nebo ztratit \cite[s.~264]{Anggraini2024}. Jordan et~al.\ citují průzkum, podle kterého je u~ruční správy dokumentů největším rizikem ztráta souborů (92~\%) a~nutnost znovu vytvářet chybějící dokumenty (83~\%) \cite[s.~46]{Jordan2022}. Jako přínos elektronické evidence uvádějí mimo jiné auditní stopu, tedy záznam všech kroků provedených s~dokumentem \cite[s.~46]{Jordan2022}.
+Podobně popisují situaci přehledové studie systémů pro správu dokumentů (\zk{DMS}). Anggraini et~al.\ uvádějí, že v~mnoha odvětvích se opakují stejné potíže: dokumenty nejsou uložené na jednom místě a~obtížně se dohledávají a~papírové dokumenty se mohou poškodit nebo ztratit \cite[s.~264]{Anggraini2024}. Jordan et~al.\ citují průzkum, podle kterého je u~ruční správy dokumentů největším rizikem ztráta souborů (92~\%) a~nutnost znovu vytvářet chybějící dokumenty (83~\%) \cite[s.~46]{Jordan2022}. Jako přínos elektronické evidence uvádějí mimo jiné auditní stopu, tedy záznam všech kroků provedených s~dokumentem \cite[s.~46]{Jordan2022}.
 
 \section{Integrovaný systém se společnou databází}\label{sec:zakazka-integrace}
 
-Řešením popsaných problémů je systém, ve kterém všechny části pracují nad \emph{společnou databází}. Monk a~Wagner uvádějí, že společná databáze omezuje chyby při zadávání dat a~poskytuje všem uživatelům přesné informace v~reálném čase \cite[s.~56]{MonkWagner2013}. Systémy ERP jsou proto složené z~modulů pro jednotlivé oblasti (prodej, nákup, účetnictví), které sdílejí jednu databázi \cite[s.~29--31]{MonkWagner2013}.
+Řešením popsaných problémů je systém, ve kterém všechny části pracují nad \emph{společnou databází}. Monk a~Wagner uvádějí, že společná databáze omezuje chyby při zadávání dat a~poskytuje všem uživatelům přesné informace v~reálném čase \cite[s.~56]{MonkWagner2013}. Systémy \zk{ERP} jsou proto složené z~modulů pro jednotlivé oblasti (prodej, nákup, účetnictví), které sdílejí jednu databázi \cite[s.~29--31]{MonkWagner2013}.
 
-Velké systémy ERP však pro malou firmu nemusí být vhodné. Monk a~Wagner upozorňují, že tyto systémy mají zabudované \enquote{nejlepší postupy} a~firma, jejíž postupy jim neodpovídají, je musí změnit, aby mohla software používat \cite[s.~34]{MonkWagner2013}. Zavedení systému je navíc nákladné a~řada implementací selže \cite[s.~40]{MonkWagner2013}. Jordan et~al.\ uvádějí, že neúspěchem končí až polovina zavádění DMS, a~mezi hlavní faktory úspěchu řadí jednoduché ovládání, zaškolení uživatelů a~jejich zapojení do zavádění \cite[s.~46, 48]{Jordan2022}.
+Rozdíl mezi oběma přístupy ukazuje obrázek~\ref{fig:evidence-srovnani}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=6mm,
+    box/.style={bm blok, text width=3.1cm, minimum height=1.0cm}]
+  \node[box] (p1) {\textbf{Papírový}\\\textbf{zakázkový list}};
+  \node[box, below=of p1] (p2) {\textbf{Tabulka}\\nabídky, materiál};
+  \node[box, below=of p2] (p3) {\textbf{Fakturační}\\\textbf{program}};
+  \draw[bm sipka, densely dashed] (p1) -- node[right, font=\scriptsize] {ruční přepis} (p2);
+  \draw[bm sipka, densely dashed] (p2) -- node[right, font=\scriptsize] {ruční přepis} (p3);
+  \node[above=3mm of p1, font=\small\bfseries] (ta) {a) nepropojená evidence};
+  \node[bm uloziste, text width=2.6cm] (db) at (8.2,-1.6) {\textbf{Společná}\\\textbf{databáze}};
+  \node[box, text width=2.3cm, above left=4mm and 0mm of db.north west] (z) {zakázka};
+  \node[box, text width=2.3cm, above right=4mm and 0mm of db.north east] (n) {nabídka};
+  \node[box, text width=2.3cm, below left=4mm and 0mm of db.south west] (f) {faktura};
+  \node[box, text width=2.3cm, below right=4mm and 0mm of db.south east] (pl) {platba};
+  \foreach \x in {z,n,f,pl} \draw[bm obousmerna] (\x) -- (db);
+  \node[font=\small\bfseries] at (ta -| db) {b) integrovaný systém};
+\end{tikzpicture}
+\caption{Nepropojená evidence, ve které se údaje ručně přepisují mezi nástroji (a), a~integrovaný systém, ve kterém všechny části pracují nad jednou databází (b) (zdroj: vlastní, podle \cite[s.~53--56]{MonkWagner2013})}\label{fig:evidence-srovnani}
+\end{figure}
+
+Velké systémy \zk{ERP} však pro malou firmu nemusí být vhodné. Monk a~Wagner upozorňují, že tyto systémy mají zabudované \enquote{nejlepší postupy} a~firma, jejíž postupy jim neodpovídají, je musí změnit, aby mohla software používat \cite[s.~34]{MonkWagner2013}. Zavedení systému je navíc nákladné a~řada implementací selže \cite[s.~40]{MonkWagner2013}. Jordan et~al.\ uvádějí, že neúspěchem končí až polovina zavádění \zk{DMS}, a~mezi hlavní faktory úspěchu řadí jednoduché ovládání, zaškolení uživatelů a~jejich zapojení do zavádění \cite[s.~46, 48]{Jordan2022}.
 
 Z~uvedeného plyne, že malé servisní firmě nejlépe poslouží jednoduchý systém, který pokryje celý cyklus zakázky nad jednou databází, přizpůsobí se jejím postupům a~nebude obsahovat funkce, které nevyužije. Které hotové systémy tyto požadavky splňují, zkoumá rešerše v~kapitole~\ref{kap:reserse}.
