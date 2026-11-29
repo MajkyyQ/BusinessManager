@@ -1,7 +1,6 @@
 % ============================================================
 % Praktická část, bod 5: Testování, nasazení aplikace do provozu
 % a vyhodnocení zpětné vazby od zaměstnanců
-% Oddíly označené [DOPLNIT] dopíše autor.
 % ============================================================
 \chapter{Testování, nasazení aplikace do provozu a~vyhodnocení zpětné vazby od zaměstnanců}\label{kap:testovani}
 
@@ -21,7 +20,7 @@ Aplikace byla testována ve všech třech fázích. Vývojové testování tvoř
 
 \section{Testovací prostředí}\label{sec:testovani-prostredi}
 
-Aplikace byla testována na vývojovém počítači autora. % [DOPLNIT] ověřit a doplnit údaje
+Aplikace byla testována na vývojovém počítači autora.
 \begin{itemize}
 \item počítač: Lenovo Legion~7, operační systém Windows~11 Home 24H2, procesor Intel Core i9 14900HX , paměť \zk{RAM} 32GB,
 \item Python~3.13 a~Django~5.2,
@@ -56,12 +55,11 @@ Audit dále vycházel z~rolí a~oprávnění aplikace a~z~toho, odkud do aplikac
 
 Audit našel šest chyb, žádná z~nich nebyla zneužitelná bez přihlášení. Nejzávažnější umožňovala zaměstnanci se základní rolí nahrát jako přílohu soubor se skriptem, který by se po otevření administrátorem spustil s~jeho právy. Všechny chyby byly opraveny a~každou opravu ověřuje automatický test. Prověřené oblasti kódu, jednotlivé nálezy, jejich opravy a~testy podrobně popisuje dokumentace aplikace.
 
-Z~doporučení auditu byla s~ohledem na popsaný provoz zapracována jen základní opatření. Aplikace se bez konfiguračního souboru nespouští v~ladicím režimu ani s~tajným klíčem známým z~veřejného repozitáře, což je důležité hlavně pro zveřejnění jako open source. Velikost nahrávaných souborů je omezená na 50~\zk{MB} pro jeden soubor a~500~\zk{MB} pro jedno nahrání, aby jeden uživatel nemohl zaplnit disk serverového počítače; limit stačí na běžné fotky z~telefonu i~naskenované dokumenty. Heslo k~e-mailové schránce, které aplikace potřebuje při každém odeslání a~nemůže ho proto uložit jen jako otisk jako hesla k~účtům, se ukládá zašifrované klíčem z~konfiguračního souboru, takže ho nelze přečíst z~databáze ani z~její zálohy. Skript pro zálohování nově kopíruje poslední zálohu na jiný disk nebo počítač (oddíl~\ref{sec:zalohovani}). Složitější ochrany, jako omezení počtu pokusů o~přihlášení nebo provoz přes \zk{HTTPS}, zůstávají doporučením pro případ, že by se aplikace používala v~otevřenější síti. Přístup zvenku, například z~telefonu na výjezdu, je vhodné řešit soukromou sítí (\zk{VPN}), ne vystavením aplikace do internetu. Úplný popis auditu je součástí dokumentace aplikace v~souboru \path{docs/12-bezpecnost.md} a~postup pro nahlášení zranitelnosti v~souboru \path{SECURITY.md}.
+Z~doporučení auditu byla s~ohledem na popsaný provoz zapracována jen základní opatření. Aplikace se bez konfiguračního souboru nespouští v~ladicím režimu ani s~tajným klíčem známým z~veřejného repozitáře, což je důležité hlavně pro zveřejnění jako open source. Velikost nahrávaných souborů je omezená na 50~\zk{MB} pro jeden soubor a~500~\zk{MB} pro jedno nahrání, aby jeden uživatel nemohl zaplnit disk serverového počítače; limit stačí na běžné fotky z~telefonu i~naskenované dokumenty. Heslo k~e-mailové schránce, které aplikace potřebuje při každém odeslání a~nemůže ho proto uložit jen jako otisk jako hesla k~účtům, se ukládá zašifrované klíčem z~konfiguračního souboru, takže ho nelze přečíst z~databáze ani z~její zálohy. Skript pro zálohování nově kopíruje poslední zálohu na jiný disk nebo počítač (oddíl~\ref{sec:zalohovani}). Přihlášení je chráněno proti zkoušení hesel: po třech chybných heslech se přihlášení k~danému uživatelskému jménu zablokuje na 5~minut a~po každých dalších třech na 10~minut. Složitější ochrany, jako provoz přes \zk{HTTPS}, zůstávají doporučením pro případ, že by se aplikace používala v~otevřenější síti. Přístup zvenku, například z~telefonu na výjezdu, je vhodné řešit soukromou sítí (\zk{VPN}), ne vystavením aplikace do internetu. Úplný popis auditu je součástí dokumentace aplikace v~souboru \path{docs/12-bezpecnost.md} a~postup pro nahlášení zranitelnosti v~souboru \path{SECURITY.md}.
 
 \section{Ruční testování}\label{sec:testovani-rucni}
 
 Vzhled a~ovládání rozhraní automatické testy neověří \cite[s.~231]{Sommerville2016}. Aplikace proto byla ručně vyzkoušena v~prohlížeči. Postupně byl projit celý workflow zakázky z~oddílu~\ref{sec:workflow}: založení zákazníka a~zařízení, přijetí zakázky a~tisk zakázkového listu, zápis prací a~materiálu, změny stavu zakázky, vytvoření nabídky a~faktury, export do PDF a~\zk{ISDOC} a~zápis platby. Dále byl vyzkoušen průvodce prvním spuštěním na čisté instalaci, rozdílné zobrazení pro uživatele s~různými rolemi a~zobrazení aplikace bez připojení k~internetu. Kontrast barev a~velikost klikacích prvků byly ověřeny měřicím skriptem v~prohlížeči.
-% [DOPLNIT] případné chyby nalezené ručním testováním a jejich oprava
 
 \section{Nasazení aplikace do provozu}\label{sec:nasazeni}
 
@@ -148,7 +146,6 @@ Moduly nejsou součástí zdrojového kódu aplikace. Jsou zveřejněny v~samost
 Administrátor v~nastavení modulu vyplní údaje e-mailové schránky firmy a~\emph{podpis e-mailu}, tedy text, který se připojí na konec každé zprávy. Podpis obsahuje značky, které aplikace nahradí jménem a~pozicí odesílajícího zaměstnance a~údaji firmy (adresa, telefon, e-mail, web). Odeslaný e-mail se zapíše do historie zakázky a~do přehledu odeslaných e-mailů.
 
 Modul je zároveň příkladem, proč je vhodné takové funkce oddělit: je jedinou částí aplikace, která potřebuje připojení k~internetu. Základní aplikace běží jen v~místní síti firmy a~internet nepotřebuje. Bez vyplněného nastavení nebo bez připojení se nic neodešle, aplikace uživateli srozumitelně vysvětlí proč a~zbytek aplikace funguje dál. Správnou funkci modulu ověřují automatické testy, jejich přehled je uveden v~dokumentaci modulu.
-% [DOPLNIT podle potřeby] obrázek formuláře, např. screenshots/modul-email/odeslat-emailem.png
 
 \paragraph{Modul QR platba.} Druhým hotovým modulem je \zk{QR} platba, která navazuje na zápis platby na místě bez faktury. Když zaměstnanec v~okně \enquote{Vydat zákazníkovi} zvolí platbu \zk{QR} kódem, modul pod formulářem zobrazí \zk{QR} kód v~českém standardu \zk{QR} Platba (formát \zk{SPAYD}). Zákazník ho naskenuje v~aplikaci své banky a~dostane vyplněný platební příkaz s~účtem firmy, částkou s~DPH a~variabilním symbolem odvozeným z~čísla zakázky. Na zakázce modul navíc nabízí samostatnou stránku s~velkým \zk{QR} kódem, kterou lze otočit k~zákazníkovi na monitoru nebo tabletu. \zk{QR} kód vytváří aplikace sama, modul proto nepotřebuje připojení k~internetu ani napojení na banku. Instalace, obsah \zk{QR} kódu a~oprávnění jsou popsány v~dokumentaci modulu na GitHubu (\path{qr_platba/README.md} v~repozitáři modulů) a~v~dokumentaci aplikace (\path{docs/11-moduly.md}).
 
