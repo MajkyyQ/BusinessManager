@@ -55,7 +55,7 @@ Pro každý typ dokumentu (zakázkový list, nabídka, faktura) definuje modul \
 
 \subsection{Značky a rozpoznání šablony}
 
-Místo pro údaj se v~šabloně označí \emph{značkou} ve tvaru \texttt{\{\{skupina.pole\}\}}, například \texttt{\{\{zakaznik.nazev\}\}}. Značka může tvořit celý obsah buňky, nebo být součástí textu, například \texttt{Faktura č. \{\{dokument.cislo\}\}}. Řádek se značkou některého seznamu (\texttt{\{\{polozka.\ldots\}\}}) je vzorovým řádkem tabulky, který se zopakuje pro každou položku. Při nahrání šablony ji aplikace analyzuje, značky uloží jako \emph{mapování} ve formátu JSON a~upozorní na neznámé značky, typicky překlepy. Pokud šablona značky neobsahuje, pokusí se aplikace najít místa pro údaje podle popisků formuláře (například \enquote{IČO:} nebo hlavičky tabulky \enquote{Popis}, \enquote{Množství}, \enquote{Celkem}). Výsledek je jen návrh, který uživatel může opravit ve webovém editoru šablon. Ten zobrazí list šablony jako mřížku buněk a~pole do ní uživatel přetahuje myší, takže k~úpravě šablony nepotřebuje Excel.
+Místo pro údaj se v~šabloně označí \emph{značkou} ve tvaru \texttt{\{\{skupina.pole\}\}}, například \texttt{\{\{zakaznik.nazev\}\}}. Značka může tvořit celý obsah buňky, nebo být součástí textu, například \texttt{Faktura č. \{\{dokument.cislo\}\}}. Řádek se značkou některého seznamu (\texttt{\{\{polozka.\ldots\}\}}) je vzorovým řádkem tabulky, který se zopakuje pro každou položku. Při nahrání šablony ji aplikace analyzuje, značky uloží jako \emph{mapování} ve formátu \zk{JSON} a~upozorní na neznámé značky, typicky překlepy. Pokud šablona značky neobsahuje, pokusí se aplikace najít místa pro údaje podle popisků formuláře (například \enquote{IČO:} nebo hlavičky tabulky \enquote{Popis}, \enquote{Množství}, \enquote{Celkem}). Výsledek je jen návrh, který uživatel může opravit ve webovém editoru šablon. Ten zobrazí list šablony jako mřížku buněk a~pole do ní uživatel přetahuje myší, takže k~úpravě šablony nepotřebuje Excel.
 
 \subsection{Vyplnění šablony}
 
@@ -63,7 +63,7 @@ Místo pro údaj se v~šabloně označí \emph{značkou} ve tvaru \texttt{\{\{sk
 
 Nejsložitější částí je \textbf{rozšíření tabulky položek}. Faktura může mít jednu položku i~dvacet, šablona ale obsahuje jen jeden vzorový řádek a~pod tabulkou často pokračuje dalším obsahem (součty, platební údaje, podpisy). Aplikace nejprve využije předkreslené prázdné řádky tabulky. Pokud nestačí, vloží chybějící řádky a~přitom posune sloučené oblasti, výšky řádků, obrázky a~tiskovou oblast, zkopíruje styly vzorového řádku a~upraví odkazy ve vzorcích, takže například \texttt{=SUM(H21:H21)} se změní na \texttt{=SUM(H21:H25)}. Tabulky se vyplňují odspodu nahoru, aby vložení řádků do spodní tabulky neposunulo tabulky nad ní. Grafické tvary (rámečky, čáry, textová pole), které knihovna openpyxl při uložení ztrácí, přenese aplikace pomocí knihovny lxml z~původního souboru a~posune je o~vložené řádky.
 
-Kromě Excelových šablon podporuje aplikace i~šablony HTML v~šablonovacím jazyce Django. Jejich náhled se zobrazí i~bez LibreOffice, a~proto slouží jako záložní řešení.
+Kromě Excelových šablon podporuje aplikace i~šablony \zk{HTML} v~šablonovacím jazyce Django. Jejich náhled se zobrazí i~bez LibreOffice, a~proto slouží jako záložní řešení.
 
 \subsection{Export do PDF}
 
@@ -71,13 +71,13 @@ Vyplněný sešit převede do PDF LibreOffice spuštěný bez grafického rozhra
 
 \subsection{Export do formátu ISDOC}\label{sec:isdoc}
 
-ISDOC je český standard pro výměnu elektronických faktur ve formátu XML, který podporuje většina tuzemských účetních programů. Faktura ISDOC obsahuje strukturovaná data (dodavatel, odběratel, data, položky, sazby a~částky DPH, platební údaje), takže ji příjemce načte do účetnictví bez přepisování. ISDOC nepopisuje vzhled, ale jen data, proto nevzniká ze šablony, ale přímo z~výsledku metody \texttt{data()} typu dokumentu Faktura. Tištěná faktura a~faktura ISDOC tak vždy obsahují stejné položky a~částky. Přiřazení údajů k~prvkům formátu ukazuje tabulka~\ref{tab:isdoc}.
+\zk{ISDOC} je český standard pro výměnu elektronických faktur ve formátu \zk{XML}, který podporuje většina tuzemských účetních programů. Faktura \zk{ISDOC} obsahuje strukturovaná data (dodavatel, odběratel, data, položky, sazby a~částky DPH, platební údaje), takže ji příjemce načte do účetnictví bez přepisování. \zk{ISDOC} nepopisuje vzhled, ale jen data, proto nevzniká ze šablony, ale přímo z~výsledku metody \texttt{data()} typu dokumentu Faktura. Tištěná faktura a~faktura \zk{ISDOC} tak vždy obsahují stejné položky a~částky. Přiřazení údajů k~prvkům formátu ukazuje tabulka~\ref{tab:isdoc}.
 
 \begin{longtable}{p{0.40\textwidth}p{0.52\textwidth}}
 \caption{Přiřazení údajů faktury k~prvkům formátu ISDOC}\label{tab:isdoc}\\
-\hline \textbf{Prvek ISDOC} & \textbf{Zdroj v aplikaci} \\ \hline\endfirsthead
-\hline \textbf{Prvek ISDOC} & \textbf{Zdroj v aplikaci} \\ \hline\endhead
-\texttt{ID}, \texttt{UUID} & \texttt{dokument.cislo}; UUID odvozené z~identifikace faktury \\
+\hline \textbf{Prvek \zk{ISDOC}} & \textbf{Zdroj v aplikaci} \\ \hline\endfirsthead
+\hline \textbf{Prvek \zk{ISDOC}} & \textbf{Zdroj v aplikaci} \\ \hline\endhead
+\texttt{ID}, \texttt{UUID} & \texttt{dokument.cislo}; \zk{UUID} odvozené z~identifikace faktury \\
 \texttt{IssueDate}, \texttt{TaxPointDate} & \texttt{dokument.datum\_vystaveni}, \texttt{dokument.duzp} \\
 \texttt{AccountingSupplierParty} & údaje firmy z~nastavení (\texttt{firma.*}) \\
 \texttt{AccountingCustomerParty} & údaje zákazníka (\texttt{zakaznik.*}) \\
@@ -88,6 +88,6 @@ ISDOC je český standard pro výměnu elektronických faktur ve formátu XML, k
 \hline
 \end{longtable}
 
-Při převodu aplikace rozdělí adresu uloženou jako jeden text na ulici, číslo, PSČ a~město, rozdělí číslo účtu na účet a~kód banky, spočítá rekapitulaci DPH zvlášť pro každou sazbu a~odvodí stálý identifikátor UUID z~identifikace faktury. Hotový dokument se před odesláním ověří proti oficiálnímu schématu XSD formátu ISDOC~6.0.2, takže aplikace nikdy nevydá neplatnou fakturu. Správnost převodu ověřují automatické testy (oddíl~\ref{sec:testovani-automaticke}).
+Při převodu aplikace rozdělí adresu uloženou jako jeden text na ulici, číslo, PSČ a~město, rozdělí číslo účtu na účet a~kód banky, spočítá rekapitulaci DPH zvlášť pro každou sazbu a~odvodí stálý identifikátor \zk{UUID} z~identifikace faktury. Hotový dokument se před odesláním ověří proti oficiálnímu schématu \zk{XSD} formátu \zk{ISDOC}~6.0.2, takže aplikace nikdy nevydá neplatnou fakturu. Správnost převodu ověřují automatické testy (oddíl~\ref{sec:testovani-automaticke}).
 
-Stejný modul čte i~faktury ISDOC od dodavatelů (oddíl~\ref{sec:prijate-faktury}). Načítá je s~vypnutým rozbalováním entit a~přístupem k~síti, aby nahraný soubor nemohl číst jiné soubory serveru (ochrana proti útoku XXE), a~zvládá formáty ISDOC~5 i~6 i~zabalený formát ISDOCX.\label{sec:isdoc-import}
+Stejný modul čte i~faktury \zk{ISDOC} od dodavatelů (oddíl~\ref{sec:prijate-faktury}). Načítá je s~vypnutým rozbalováním entit a~přístupem k~síti, aby nahraný soubor nemohl číst jiné soubory serveru (ochrana proti útoku \zk{XXE}), a~zvládá formáty \zk{ISDOC}~5 i~6 i~zabalený formát \zk{ISDOCX}.\label{sec:isdoc-import}

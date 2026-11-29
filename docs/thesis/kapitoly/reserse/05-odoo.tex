@@ -1,7 +1,7 @@
 % Rešerše – Odoo (vkládá se do kapitoly 01-reserse.tex)
 \section{Odoo}\label{sec:reserse-odoo}
 
-Odoo je modulární podnikový systém složený z~desítek aplikací, ze kterých si firma vybírá jen ty, které potřebuje. Základní údaje shrnuje tabulka~\ref{tab:reserse-odoo}.
+Odoo je modulární podnikový systém složený z~desítek aplikací, ze kterých si firma vybírá jen ty, které potřebuje. Pro Českou republiku je k~dispozici účetní lokalizace v~podobě modulu \texttt{l10n\_cz} \cite{odoo-l10ncz}. Základní údaje shrnuje tabulka~\ref{tab:reserse-odoo}.
 
 \begin{table}[H]
 \centering
@@ -10,12 +10,12 @@ Odoo je modulární podnikový systém složený z~desítek aplikací, ze který
 \hline
 \textbf{Kritérium} & \textbf{Zjištění} \\
 \hline
-Název & Odoo (dříve TinyERP a~OpenERP) \\
+Název & Odoo (dříve TinyERP a~OpenERP) \cite{odoo-web} \\
 Společnost & Odoo S.A., Belgie; zakladatel a~generální ředitel Fabien Pinckaers \cite{wiki-odoo,odoo-zdrazeni} \\
 Typ aplikace & webová aplikace a~mobilní aplikace \\
 Hostování & cloud výrobce (Odoo Online), platforma Odoo.sh i~vlastní server \cite{wiki-odoo,odoo-cenik} \\
-Licence & dvě edice: Community jako open-source (LGPLv3), Enterprise jako proprietární předplatné \cite{wiki-odoo,odoo-github} \\
-Cena & Community zdarma; v~cloudu je jedna aplikace zdarma s~neomezeným počtem uživatelů; tarif Standardní 11,90~€ (běžně 14,90~€) a~Nestandardní 22,90~€ (běžně 27,90~€) za uživatele a~měsíc; vlastní server, úpravy přes Odoo Studio a~API jen v~tarifu Nestandardní (obrázek~\ref{obr:odoo-cenik}) \cite{odoo-cenik}; implementace u~českých partnerů pro malou firmu přibližně 150 až 400 tisíc~Kč \cite{elfox-odoo} \\
+Licence & dvě edice: Community jako open-source (\zk{LGPL}v3), Enterprise jako proprietární předplatné \cite{wiki-odoo,odoo-github} \\
+Cena & Community zdarma; v~cloudu je jedna aplikace zdarma s~neomezeným počtem uživatelů; tarif Standardní 11,90~€ (běžně 14,90~€) a~Nestandardní 22,90~€ (běžně 27,90~€) za uživatele a~měsíc; vlastní server, úpravy přes Odoo Studio a~\zk{API} jen v~tarifu Nestandardní (obrázek~\ref{obr:odoo-cenik}) \cite{odoo-cenik,odoo-cenik-swell}; implementace u~českých partnerů pro malou firmu přibližně 150 až 400 tisíc~Kč \cite{elfox-odoo} \\
 Zkušební verze & 15 dní pro více aplikací, jedna aplikace je zdarma trvale \cite{odoo-cenik} \\
 \hline
 \end{tabular}
@@ -30,7 +30,7 @@ Zkušební verze & 15 dní pro více aplikací, jedna aplikace je zdarma trvale 
 
 \subsection{Zkušenosti ze zkušební verze}
 
-Ve zkušební verzi byly vybrány aplikace CRM, Pokladní systém, Fakturace, Dokumenty, Opravy a~Zaměstnanci. Odoo bylo vyzkoušeno jako poslední, protože od něj byl na základě předchozí rešerše očekáván největší přínos. Úvodní obrazovka působí přívětivě: barevné ikony jednotlivých aplikací na tmavém pozadí s~názvy, název firmy a~přihlášený uživatel v~pravém horním rohu. Důležitá tlačítka, například \emph{Nové}, jsou barevně odlišená a~horní lišta ukazuje, ve které části aplikace se uživatel nachází. Tabulky jsou přehledné a~lze je přepnout do zobrazení kanban, seznam, graf nebo kalendář; kanbanové zobrazení kontaktů s~kartami obsahujícími jen základní údaje je velmi přehledné a~je inspirací pro navrhovanou aplikaci. Formulář nového kontaktu má vlevo vstupní pole a~vpravo souhrnný přehled, podobně jako v~navrhované aplikaci, záznam se však ukládá automaticky bez tlačítka \emph{Uložit}, takže uživatel nemá jistotu, zda byl uložen. Stránka Dokumenty se stromem složek je přehledná a~usnadňuje hledání v~uložených souborech. Příjemná je také sekce Aplikace, kde lze aplikace kdykoliv přidat nebo odebrat.
+Ve zkušební verzi byly vybrány aplikace \zk{CRM}, Pokladní systém, Fakturace, Dokumenty, Opravy a~Zaměstnanci. Odoo bylo vyzkoušeno jako poslední, protože od něj byl na základě předchozí rešerše očekáván největší přínos. Úvodní obrazovka působí přívětivě: barevné ikony jednotlivých aplikací na tmavém pozadí s~názvy, název firmy a~přihlášený uživatel v~pravém horním rohu. Důležitá tlačítka, například \emph{Nové}, jsou barevně odlišená a~horní lišta ukazuje, ve které části aplikace se uživatel nachází. Tabulky jsou přehledné a~lze je přepnout do zobrazení kanban, seznam, graf nebo kalendář; kanbanové zobrazení kontaktů s~kartami obsahujícími jen základní údaje je velmi přehledné a~je inspirací pro navrhovanou aplikaci. Formulář nového kontaktu má vlevo vstupní pole a~vpravo souhrnný přehled, podobně jako v~navrhované aplikaci, záznam se však ukládá automaticky bez tlačítka \emph{Uložit}, takže uživatel nemá jistotu, zda byl uložen. Stránka Dokumenty se stromem složek je přehledná a~usnadňuje hledání v~uložených souborech. Příjemná je také sekce Aplikace, kde lze aplikace kdykoliv přidat nebo odebrat.
 
 Aplikace Opravy umožňuje založit opravu výrobku i~nový výrobek přímo z~formuláře (obrázek~\ref{obr:odoo-opravy}). Stavy opravy jsou ale jen tři (\emph{Nové}, \emph{Potvrzený} a~\emph{Done}), částečně nepřeložené. Po dokončení opravy lze tlačítkem \emph{Invoice} vytvořit fakturu. Detail faktury nabízí akce Odeslat, Tisk, Zaplatit a~Náhled; tisk však bez náhledu rovnou stáhne soubor PDF a~po jednorázovém výběru vzhledu dokumentu (\emph{Setup your invoice layout}) se možnost jej znovu změnit nepodařilo najít. Nastavit formát číslování dokumentů nelze.
 

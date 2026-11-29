@@ -23,7 +23,7 @@ Servisní zakázka obvykle začíná přijetím zařízení od zákazníka, kter
 
 Následuje samotné zpracování zakázky. Zařízení je nejprve proměřeno a~na základě diagnostiky je vytvořena cenová nabídka. Po jejím schválení zákazníkem je provedena oprava. V~procesu opravy jsou evidovány provedené práce, použité materiály a~případné doplňující informace vzniklé v~průběhu. Zakázka může být řešena jedním nebo více pracovníky a~její realizace může probíhat v~různém časovém rozsahu. To vše záleží na poruše zařízení, požadavcích od zákazníka, dostupnosti materiálů a~součástek potřebných pro opravu.
 
-Po dokončení servisních prací je zákazník informován o~připravenosti zařízení k~vyzvednutí. Na základě evidovaných údajů a~hodnot je vystavena faktura, která je zákazníkovi předána společně s~opraveným zařízením, případně zákazník zaplatí na místě bez faktury v~hotovosti, QR kódem nebo kartou. Tak se obvykle platí i~samotný poplatek za diagnostiku, pokud se zařízení neopravuje. Poté je zakázka administrativně uzavřena. Celý proces vyžaduje precizní a~konzistentní práci s~daty, a~to jak od zákazníka, tak i~ze samotné opravy, aby bylo možné zajistit správnost účtovaných položek a~dohledatelnost veškerých informací o~zakázce.
+Po dokončení servisních prací je zákazník informován o~připravenosti zařízení k~vyzvednutí. Na základě evidovaných údajů a~hodnot je vystavena faktura, která je zákazníkovi předána společně s~opraveným zařízením, případně zákazník zaplatí na místě bez faktury v~hotovosti, \zk{QR} kódem nebo kartou. Tak se obvykle platí i~samotný poplatek za diagnostiku, pokud se zařízení neopravuje. Poté je zakázka administrativně uzavřena. Celý proces vyžaduje precizní a~konzistentní práci s~daty, a~to jak od zákazníka, tak i~ze samotné opravy, aby bylo možné zajistit správnost účtovaných položek a~dohledatelnost veškerých informací o~zakázce.
 
 Ve zkratce má workflow zakázky tyto kroky:
 \begin{enumerate}
@@ -32,9 +32,43 @@ Ve zkratce má workflow zakázky tyto kroky:
 \item po diagnostice se vytvoří cenová nabídka,
 \item po schválení nabídky a~opravě se zapíše, kdo opravu provedl, jaké práce a~materiál byly použity a~za kolik,
 \item zákazník je informován, že si může zařízení vyzvednout,
-\item zákazník si přijde pro zařízení, vystaví se mu faktura nebo zaplatí na místě (hotově, QR kódem, kartou) a~zakázka je uzavřena.
+\item zákazník si přijde pro zařízení, vystaví se mu faktura nebo zaplatí na místě (hotově, \zk{QR} kódem, kartou) a~zakázka je uzavřena.
 \end{enumerate}
 Tyto kroky odpovídají cyklu událostí prodejního procesu popsanému v~oddílu~\ref{sec:zakazka-cyklus}.
+
+Průběh zakázky včetně dokladů, které v~jednotlivých krocích vznikají, shrnuje obrázek~\ref{fig:workflow}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=5mm and 5mm,
+    krok/.style={bm blok, text width=2.45cm, minimum height=1.15cm},
+    dok/.style={draw, fill=gray!10, font=\scriptsize\sffamily, inner sep=2pt, minimum height=0.5cm, text width=2.2cm, align=center},
+    otazka/.style={draw, diamond, aspect=1.8, fill=white, align=center, inner sep=0pt, font=\scriptsize, text width=1.7cm},
+    cislo/.style={circle, draw, fill=black, text=white, font=\scriptsize\bfseries, inner sep=1pt, minimum size=4mm}]
+  \node[krok] (k1) {\textbf{Přijetí zařízení}\\založení zakázky};
+  \node[krok, right=of k1] (k2) {\textbf{Diagnostika}\\proměření zařízení};
+  \node[krok, right=of k2] (k3) {\textbf{Cenová nabídka}\\podle diagnostiky};
+  \node[otazka, right=of k3] (q) {zákazník\\nabídku\\schválí?};
+  \node[krok, below=18mm of q] (k4) {\textbf{Oprava}\\práce, materiál, pracovníci};
+  \node[krok, left=of k4] (k5) {\textbf{Informování}\\zákazníka};
+  \node[krok, left=of k5] (k6) {\textbf{Vydání zařízení}\\faktura nebo platba na místě};
+  \node[krok, left=of k6] (k7) {\textbf{Uzavření}\\zakázky};
+  \node[dok, above=3mm of k1] {zakázkový list};
+  \node[dok, above=3mm of k3] {cenová nabídka};
+  \node[dok, below=3mm of k6] {faktura / platba};
+  \node[dok, below=3mm of k4] {zápis prací a~materiálu};
+  \foreach \n/\m in {1/k1,2/k2,3/k3,4/k4,5/k5,6/k6,7/k7} \node[cislo] at (\m.north west) {\n};
+  \draw[bm sipka] (k1) -- (k2);
+  \draw[bm sipka] (k2) -- (k3);
+  \draw[bm sipka] (k3) -- (q);
+  \draw[bm sipka] (q) -- node[right, font=\scriptsize] {ano} (k4);
+  \draw[bm sipka] (k4) -- (k5);
+  \draw[bm sipka] (k5) -- (k6);
+  \draw[bm sipka] (k6) -- (k7);
+  \draw[bm sipka, densely dashed] (q.south west) -- node[above left, font=\scriptsize, align=right, inner sep=1pt] {ne: vrácení zařízení,\\platba za diagnostiku} (k5.north east);
+\end{tikzpicture}
+\caption{Workflow servisní zakázky a~doklady, které při něm vznikají (zdroj: vlastní)}\label{fig:workflow}
+\end{figure}
 
 \section{Evidované informace v~průběhu zakázky}
 

@@ -144,6 +144,8 @@ a automatizovanou tvorbu faktur
  bookmarks=true,
  breaklinks=false,pdfborder={0 0 1},backref=false,colorlinks=false]{hyperref} % hypertextové odkazy v PDF
  
+% zkratka v textu odkazuje do Seznamu zkratek (kapitoly/00-zkratky.tex)
+\newcommand{\zk}[1]{\hyperlink{zk:#1}{#1}}
 \newcommand{\UV}[1]{\quotedblbase#1\textquotedblleft}
  
 % odstraňte pokud vám vadí absence zarovnání dole 
@@ -160,6 +162,8 @@ a automatizovanou tvorbu faktur
 \include{kapitoly/00-abstrakt}
 
 \tableofcontents
+
+\include{kapitoly/00-zkratky}
 
 \include{kapitoly/00-uvod}
 

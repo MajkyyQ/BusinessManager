@@ -24,7 +24,7 @@ Databáze aplikace je vytvořena přesně podle pravidel převodu z~oddílu~\ref
 
 \subsection{Normalizace}
 
-Tabulky aplikace neobsahují množinové atributy. Vícehodnotové údaje, například zařízení na zakázce, jsou uloženy ve vazebních tabulkách. Výjimky z~1NF jsou popsány v~oddílu~\ref{sec:principy-odchylky}. Kniha uvádí, že pečlivě navržený E-R model vede ke schématu, které další normalizaci nepotřebuje \cite[s.~344]{Silberschatz2020}. To se u~aplikace potvrdilo. Údaje, které by se jinak opakovaly, jsou ve vlastních tabulkách -- číselnících: stavy zakázek, typy úkonů, materiál a~sazby DPH. Zakázka tak neukládá název stavu, ale jen odkaz na řádek tabulky StavZakazky. Přejmenování stavu se proto projeví u~všech zakázek najednou. V~tabulkách zákazníků, zařízení, zakázek a~číselníků určuje všechny ostatní atributy jen primární klíč, případně kandidátní klíč (číslo zakázky). Tyto tabulky jsou tedy v~BCNF. Na tomto principu stojí kopie údajů zákazníka na vystavených dokladech (oddíl~\ref{sec:principy-odchylky}).
+Tabulky aplikace neobsahují množinové atributy. Vícehodnotové údaje, například zařízení na zakázce, jsou uloženy ve vazebních tabulkách. Výjimky z~1NF jsou popsány v~oddílu~\ref{sec:principy-odchylky}. Kniha uvádí, že pečlivě navržený E-R model vede ke schématu, které další normalizaci nepotřebuje \cite[s.~344]{Silberschatz2020}. To se u~aplikace potvrdilo. Údaje, které by se jinak opakovaly, jsou ve vlastních tabulkách -- číselnících: stavy zakázek, typy úkonů, materiál a~sazby DPH. Zakázka tak neukládá název stavu, ale jen odkaz na řádek tabulky StavZakazky. Přejmenování stavu se proto projeví u~všech zakázek najednou. V~tabulkách zákazníků, zařízení, zakázek a~číselníků určuje všechny ostatní atributy jen primární klíč, případně kandidátní klíč (číslo zakázky). Tyto tabulky jsou tedy v~\zk{BCNF}. Na tomto principu stojí kopie údajů zákazníka na vystavených dokladech (oddíl~\ref{sec:principy-odchylky}).
 
 \subsection{Integritní omezení}
 
@@ -37,8 +37,8 @@ Tabulka~\ref{tab:principy-omezeni} ukazuje, jak jsou tato omezení použita v~ap
 PRIMARY KEY & sloupec \texttt{id} v~každé tabulce \\
 UNIQUE & číslo zakázky, nabídky a~faktury; druh dokladu v~číselné řadě; kód oprávnění; dvojice (dodavatel, číslo faktury dodavatele); dvojice (zákazník, kontaktní osoba); trojice (zakázka, kontaktní osoba, role) \\
 NOT NULL & cizí klíče s~úplnou účastí (zákazník zakázky, zařízení a~dokladu), názvy v~číselnících, popis položky dokladu \\
-CHECK -- výčet & typ zákazníka, role kontaktní osoby, stav a~způsob platby, stav přijaté faktury, typ události kalendáře, měna, druh dokladu a~způsob nulování číselné řady \\
-CHECK --\newline podmínka & zákazník musí mít vyplněné jméno nebo firmu; sazba DPH v~rozsahu 0--100~\%; datum zaplacení přijaté faktury jen u~zaplacené faktury \\
+CHECK -- výčet & typ zákazníka, role kontaktní osoby, stav a~způsob platby, stav přijaté faktury, typ a~barva události kalendáře, měna, druh dokladu a~způsob nulování číselné řady \\
+CHECK --\newline podmínka & zákazník musí mít vyplněné jméno nebo firmu; sazba DPH v~rozsahu 0--100~\%; datum zaplacení přijaté faktury jen u~zaplacené faktury; konec události kalendáře nesmí být dřív než její začátek \\
 FOREIGN KEY & všechny vazby mezi tabulkami; chování při smazání PROTECT (odmítnutí), CASCADE (např. položky dokladu) nebo SET NULL \\
 \hline
 \end{longtable}
@@ -57,18 +57,18 @@ Pro rychlé vyhledávání mají indexy sloupce, podle kterých uživatelé hled
 
 \subsection{Objektově-relační mapování a~aplikační logika}
 
-Aplikace nepracuje s~databází přímo pomocí SQL, ale přes \emph{objektově-relační mapování} (ORM) frameworku Django. Model v~souboru \path{core/models.py} je tedy zároveň definicí relačního schématu a~všechna omezení z~tabulky~\ref{tab:principy-omezeni} jsou zapsána v~něm. Část pravidel aplikace hlídá ve vrstvě aplikační logiky. Patří sem například kontrolní součet IČO nebo automatické vytváření událostí kalendáře. Změny dat zaznamenává tabulka HistorieZmen.
+Aplikace nepracuje s~databází přímo pomocí \zk{SQL}, ale přes \emph{objektově-relační mapování} (\zk{ORM}) frameworku Django. Model v~souboru \path{core/models.py} je tedy zároveň definicí relačního schématu a~všechna omezení z~tabulky~\ref{tab:principy-omezeni} jsou zapsána v~něm. Část pravidel aplikace hlídá ve vrstvě aplikační logiky. Patří sem například kontrolní součet IČO nebo automatické vytváření událostí kalendáře. Změny dat zaznamenává tabulka HistorieZmen.
 
 \subsection{Ochrana proti SQL injection}\label{sec:db-sql-injection}
 
 Aplikace obě doporučení z~oddílu~\ref{sec:principy-sql-injection} splňuje:
 \begin{itemize}
-\item Všechny dotazy vytváří Django ORM (oddíl~\ref{sec:principy-orm}), které hodnoty předává databázi vždy jako parametry dotazu \cite{django-security}. V~kódu aplikace se nepoužívá žádné ručně psané SQL.
+\item Všechny dotazy vytváří Django \zk{ORM} (oddíl~\ref{sec:principy-orm}), které hodnoty předává databázi vždy jako parametry dotazu \cite{django-security}. V~kódu aplikace se nepoužívá žádné ručně psané \zk{SQL}.
 \item Přihlášení zajišťuje vestavěný modul Djanga. Uživatel se vyhledá podle jména parametrizovaným dotazem a~heslo se v~databázi vůbec nehledá.
 \item Seznam zakázek lze řadit podle sloupce zvoleného v~adrese stránky. Název sloupce se do dotazu nepřipojuje přímo, ale vybírá se z~pevného seznamu povolených sloupců. Neznámá hodnota se nahradí výchozím řazením podle čísla zakázky.
 \end{itemize}
 
-Hesla se v~databázi neukládají jako text. Django přesně takto postupuje a~ve výchozím nastavení používá algoritmus PBKDF2 s~hašovací funkcí SHA-256 a~náhodnou solí \cite{django-hesla}. Omezení znaků, které smí uživatel zadat do jména nebo hesla, se jako ochrana proti SQL injection nepoužívá. Přihlašovací jméno je omezené jen tím, co povoluje Django: písmena, číslice a~znaky \texttt{@~.~+~-~\_}.
+Hesla se v~databázi neukládají jako text. Django přesně takto postupuje a~ve výchozím nastavení používá algoritmus \zk{PBKDF2} s~hašovací funkcí \zk{SHA}-256 a~náhodnou solí \cite{django-hesla}. Omezení znaků, které smí uživatel zadat do jména nebo hesla, se jako ochrana proti \zk{SQL} injection nepoužívá. Přihlašovací jméno je omezené jen tím, co povoluje Django: písmena, číslice a~znaky \texttt{@~.~+~-~\_}.
 
 Odolnost aplikace ověřují automatické testy (třída \texttt{SQLInjectionTest} v~souboru \path{core/tests.py}). Testy zkoušejí přihlášení s~devíti typickými útočnými řetězci, například \texttt{' OR '1'='1}, \texttt{admin'-{}-} nebo \texttt{'; DROP TABLE auth\_user; -{}-}, ve jménu, v~hesle i~v~obou polích zároveň. Žádný pokus uživatele nepřihlásí a~tabulka uživatelů zůstane beze změny. Testy dále ověřují, že heslo obsahující uvozovky a~pomlčky funguje jako běžné heslo a~že útočné řetězce ve vyhledávání ani v~parametru řazení nevrátí cizí data ani nezpůsobí chybu. Testy prošly v~databázi SQLite i~PostgreSQL.
 
@@ -84,12 +84,12 @@ kopie údajů zákazníka na dokladu & bez redundance (s.~303--304) & doklad mus
 uložené součty dokladu a~ceny položek & odvozený atribut se neukládá (s.~251) & vystavená částka se nesmí měnit, rychlé přehledy (s.~346) \\
 uložená cena použitého materiálu & bez redundance & historická cena se nesmí měnit se změnou ceníku \\
 číslo dokladu obsahuje rok a~pořadí & atomické domény, 1NF (s.~342) & formát čísla si určuje firma, číslo se zobrazuje i~tiskne celé \\
-adresa v~jednom sloupci & složený atribut (s.~250, 342) & adresy se zadávají volně, rozklad potřebuje jen export ISDOC \\
+adresa v~jednom sloupci & složený atribut (s.~250, 342) & adresy se zadávají volně, rozklad potřebuje jen export \zk{ISDOC} \\
 platba odkazuje na fakturu i~zakázku & bez redundantních vztahů (s.~261--262) & platba může existovat i~bez faktury \\
 události kalendáře s~kopií data & odvozený údaj se neukládá & kalendář obsahuje i~ruční události a~události bez dokladu \\
 pořadové číslo dokladu z~existujících čísel & čítač nebo sekvence (s.~160--161) & pořadí závisí na formátu a~období, jedinečnost zajišťuje UNIQUE \\
 historie změn bez cizího klíče & referenční integrita (s.~149) & záznam musí přežít smazání objektu (s.~445) \\
-kontrolní součet IČO jen v~aplikaci & omezení ve schématu (s.~146) & výpočet nelze zapsat podmínkou CHECK, IČO z~ISDOC nemusí být platné \\
+kontrolní součet IČO jen v~aplikaci & omezení ve schématu (s.~146) & výpočet nelze zapsat podmínkou CHECK, IČO z~\zk{ISDOC} nemusí být platné \\
 nepovinná cena položky a~nejednotné typy datumů & NOT NULL (s.~146), typ podle významu (s.~154) & textové položky bez ceny, nabídka a~platba evidují i~čas \\
 \hline
 \end{longtable}
@@ -104,13 +104,13 @@ Cena položky dokladu (množství krát jednotková cena) a~součty dokladu jsou
 
 \subsection{Struktura čísel dokladů}
 
-Podobu čísel zakázek, nabídek a~faktur si firma určí sama v~nastavení aplikace. Administrátor napíše ukázkové číslo, například \texttt{Fa260001}, a~aplikace v~něm pozná rok, měsíc, den a~pořadové číslo. Vzor uloží do tabulky CiselnaRada jako formát se značkami, například \texttt{Fa\{YY\}\{N4\}}. Dokud firma řadu nezmění, platí dosavadní tvary \texttt{RRRR-NNN} pro zakázku a~nabídku a~\texttt{NNN-DD-MM/RRRR} pro fakturu (například 001-27-10/2026). Hotové číslo dokladu tedy obsahuje rok a~pořadí. Podle knihy takové hodnoty nemají atomickou doménu a~schéma s~nimi formálně není v~1NF. Kniha uvádí, že informace je pak zakódována v~programu místo v~databázi \cite[s.~342--343]{Silberschatz2020}. Formát čísla je ale v~aplikaci uložen v~databázi a~rozklad čísla se používá jen na jednom místě, při generování nového čísla (modul \path{core/cislovani.py}). Jinak je číslo atomickým identifikátorem: zobrazuje se, tiskne a~vyhledává vždy celé. Uživatel navíc může zadat vlastní číslo, které formátu odpovídat nemusí, a~vystavené doklady si svá čísla ponechají i~po změně formátu. Rozdělení do samostatných sloupců by vyžadovalo změnu tiskových šablon a~exportu ISDOC a~přineslo by dvě kopie stejné informace. Proto zůstává číslo v~jednom sloupci.
+Podobu čísel zakázek, nabídek a~faktur si firma určí sama v~nastavení aplikace. Administrátor napíše ukázkové číslo, například \texttt{Fa260001}, a~aplikace v~něm pozná rok, měsíc, den a~pořadové číslo. Vzor uloží do tabulky CiselnaRada jako formát se značkami, například \texttt{Fa\{YY\}\{N4\}}. Dokud firma řadu nezmění, platí dosavadní tvary \texttt{RRRR-NNN} pro zakázku a~nabídku a~\texttt{NNN-DD-MM/RRRR} pro fakturu (například 001-27-10/2026). Hotové číslo dokladu tedy obsahuje rok a~pořadí. Podle knihy takové hodnoty nemají atomickou doménu a~schéma s~nimi formálně není v~1NF. Kniha uvádí, že informace je pak zakódována v~programu místo v~databázi \cite[s.~342--343]{Silberschatz2020}. Formát čísla je ale v~aplikaci uložen v~databázi a~rozklad čísla se používá jen na jednom místě, při generování nového čísla (modul \path{core/cislovani.py}). Jinak je číslo atomickým identifikátorem: zobrazuje se, tiskne a~vyhledává vždy celé. Uživatel navíc může zadat vlastní číslo, které formátu odpovídat nemusí, a~vystavené doklady si svá čísla ponechají i~po změně formátu. Rozdělení do samostatných sloupců by vyžadovalo změnu tiskových šablon a~exportu \zk{ISDOC} a~přineslo by dvě kopie stejné informace. Proto zůstává číslo v~jednom sloupci.
 
 Pořadí nového čísla se počítá z~existujících čísel: aplikace najde nejvyšší pořadí v~daném období a~přičte jedna. Kniha upozorňuje, že prohledávání existujících hodnot je pomalé, a~doporučuje čítač v~samostatné tabulce nebo sekvenci databáze \cite[s.~160--161]{Silberschatz2020}. Sekvence ale nezná formát čísla a~neumí začínat od jedné každý rok nebo měsíc podle nastavení firmy. Čítač by se navíc musel opravovat při každém ručně zadaném nebo smazaném čísle. Jedinečnost čísla zajišťuje omezení \texttt{UNIQUE} a~aplikace obsazená čísla přeskočí, takže ani při současném uložení dvou dokladů nemůže vzniknout duplicita. V~nejhorším případě aplikace ohlásí chybu a~uživatel doklad uloží znovu. U~malé firmy s~několika zaměstnanci je taková situace velmi nepravděpodobná.
 
 \subsection{Adresa jako jeden údaj}
 
-Adresa je podle knihy \emph{složený atribut} (ulice, město, PSČ) \cite[s.~250]{Silberschatz2020}. Kniha doporučuje rozdělit ho do samostatných sloupců, pokud aplikace pracuje s~jednotlivými částmi \cite[s.~342]{Silberschatz2020}. Aplikace adresu ukládá jako jeden text. Uživatelé ji zadávají ve tvaru, v~jakém se tiskne na doklady, a~jednotlivé části potřebuje jen export faktury do formátu ISDOC. Ten adresu rozdělí podle čárek a~PSČ a~nerozpoznanou část ponechá, aby se údaj neztratil. Rozdělení adresy do sloupců by změnilo všechny formuláře a~tiskové šablony. Proto je ponecháno jako možné budoucí rozšíření.
+Adresa je podle knihy \emph{složený atribut} (ulice, město, PSČ) \cite[s.~250]{Silberschatz2020}. Kniha doporučuje rozdělit ho do samostatných sloupců, pokud aplikace pracuje s~jednotlivými částmi \cite[s.~342]{Silberschatz2020}. Aplikace adresu ukládá jako jeden text. Uživatelé ji zadávají ve tvaru, v~jakém se tiskne na doklady, a~jednotlivé části potřebuje jen export faktury do formátu \zk{ISDOC}. Ten adresu rozdělí podle čárek a~PSČ a~nerozpoznanou část ponechá, aby se údaj neztratil. Rozdělení adresy do sloupců by změnilo všechny formuláře a~tiskové šablony. Proto je ponecháno jako možné budoucí rozšíření.
 
 \subsection{Vazby platby a~událostí kalendáře}
 
@@ -124,7 +124,7 @@ Tabulka HistorieZmen ukládá typ objektu a~jeho \texttt{id}, ale nemá na objek
 
 \subsection{Pravidla kontrolovaná aplikací}
 
-Některá omezení nejsou v~databázi, ale jen v~aplikaci. Kontrolní součet IČO nelze rozumně zapsat podmínkou \texttt{CHECK} \cite[s.~147]{Silberschatz2020}. Údaje dodavatele z~importovaného souboru ISDOC navíc nemusí být platné, a~aplikace je musí umět uložit a~nechat uživatele je opravit. Kontrolu proto provádí validátor ve formuláři.
+Některá omezení nejsou v~databázi, ale jen v~aplikaci. Kontrolní součet IČO nelze rozumně zapsat podmínkou \texttt{CHECK} \cite[s.~147]{Silberschatz2020}. Údaje dodavatele z~importovaného souboru \zk{ISDOC} navíc nemusí být platné, a~aplikace je musí umět uložit a~nechat uživatele je opravit. Kontrolu proto provádí validátor ve formuláři.
 
 Cena položky dokladu může zůstat prázdná. Kniha doporučuje omezení NOT NULL u~atributů, u~kterých prázdná hodnota nemá smysl \cite[s.~146]{Silberschatz2020}. Položky se do dokladu převezmou ze zakázky, v~detailu dokladu je ale lze upravit, takže na dokladu může zůstat i~textová položka bez ceny, například poznámka k~rozsahu opravy.
 

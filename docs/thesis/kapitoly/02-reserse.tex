@@ -14,12 +14,12 @@ Před návrhem vlastní aplikace byla provedena rešerše softwarových řešen�
 
 Do srovnání bylo vybráno šest řešení, která tvoří tři dvojice podle velikosti a~zaměření:
 \begin{itemize}
-\item \textbf{online fakturační nástroje} pro živnostníky a~malé firmy: Fakturoid a~iDoklad,
-\item \textbf{open-source podnikové systémy (ERP)}: Odoo a~ERPNext,
-\item \textbf{tradiční české ERP systémy}: ABRA a~HELIOS.
+\item \textbf{online fakturační nástroje} pro živnostníky a~malé firmy: Fakturoid \cite{fakturoid-web} a~iDoklad \cite{idoklad-web},
+\item \textbf{open-source podnikové systémy (\zk{ERP})}: Odoo \cite{odoo-web} a~ERPNext \cite{erpnext-web},
+\item \textbf{tradiční české \zk{ERP} systémy}: ABRA \cite{abra-web} a~HELIOS \cite{helios-inuvio}.
 \end{itemize}
 
-U~každého řešení byly nejprve z~oficiálních webových stránek, ceníků a~nápovědy výrobce zjištěny základní údaje: společnost, typ aplikace, způsob hostování, licence, cena a~dostupnost zkušební verze. U~open-source řešení byl využit i~zdrojový kód. Údaje odpovídají stavu ke dni 2.~11.~2026, není-li uvedeno jinak.
+U~každého řešení byly nejprve z~oficiálních webových stránek, ceníků a~nápovědy výrobce zjištěny základní údaje: společnost, typ aplikace, způsob hostování, licence, cena a~dostupnost zkušební verze.\footnote{Údaje odpovídají stavu ke dni 2.~11.~2026, není-li uvedeno jinak.} U~open-source řešení byl využit i~zdrojový kód.
 
 Následně bylo každé řešení, které nabízí zkušební verzi, vyzkoušeno na stejném modelovém postupu: založení zákazníka, vytvoření cenové nabídky a~faktury, zobrazení náhledu a~tisk dokumentu, práce s~ceníkem a~nastavení aplikace. Pozornost byla věnována především uživatelskému rozhraní (navigaci, přehlednosti a~průběhu práce) a~tomu, zda řešení pokrývá oblasti, které řeší navrhovaná aplikace: evidenci zákazníků, zařízení, zakázek, provedené práce a~materiálu, tvorbu dokumentů podle vlastních šablon, platby, kalendář, uživatele a~role, historii změn a~import či export dat. Průběh byl zdokumentován snímky obrazovky, z~nichž jsou v~textu uvedeny ty nejpodstatnější. Hodnocení vychází z~pohledu malé servisní firmy, pro kterou je aplikace navrhována.
 
@@ -46,8 +46,8 @@ Tabulka~\ref{tab:reserse-souhrn} shrnuje základní charakteristiky všech srovn
 Fakturoid & Fakturoid s.r.o. (CZ) & web, mobil & cloud & proprietární & 0--519 Kč s DPH & vysoká (jen fakturace) \\
 iDoklad & Seyfor, a.s. (CZ) & web, mobil & cloud & proprietární & 0--750 Kč bez DPH & vysoká (jen fakturace) \\
 ABRA Flexi & ABRA Software s.r.o. (CZ) & web, desktop & cloud (vlastní server s příplatkem) & proprietární & 390--1 375 Kč za uživatele & střední \\
-ERPNext & Frappe Technologies (IN) & web & cloud i vlastní server & GPLv3 & zdarma;\newline cloud od 5~USD & střední (bez české lokalizace) \\
-Odoo & Odoo S.A. (BE) & web, mobil & cloud i vlastní server & LGPLv3 / proprietární & jedna aplikace zdarma; 11,90--22,90 € za uživatele & střední \\
+ERPNext & Frappe Technologies (IN) & web & cloud i vlastní server & \zk{GPL}v3 & zdarma;\newline cloud od 5~USD & střední (bez české lokalizace) \\
+Odoo & Odoo S.A. (BE) & web, mobil & cloud i vlastní server & \zk{LGPL}v3 / proprietární & jedna aplikace zdarma; 11,90--22,90 € za uživatele & střední \\
 HELIOS iNuvio & Asseco Solutions, a.s. (CZ) & desktop (Windows) & vlastní server, cloud u partnerů & proprietární & na poptávku & nízká \\
 \hline
 Business\-Manager & vlastní řešení & web & vlastní server / lokální PC & open-source & zdarma & cílové řešení \\
@@ -56,7 +56,7 @@ Business\-Manager & vlastní řešení & web & vlastní server / lokální PC & 
 \caption{Souhrnné srovnání základních charakteristik řešení}\label{tab:reserse-souhrn}
 \end{table}
 
-Ze srovnání vyplývá, že řešení se dělí do dvou skupin. Fakturační nástroje Fakturoid a~iDoklad jsou levné, přehledné a~mají vyřešenou českou legislativu, nepokrývají však servisní část procesu: evidenci zařízení, zakázek, provedené práce ani kalendář. Podnikové systémy ABRA, ERPNext, Odoo a~HELIOS některé z~těchto oblastí obsahují, ale za cenu složitého rozhraní, nutnosti delšího zaškolení a~u~proprietárních řešení i~vyšších nákladů. Pojem zakázky navíc tyto systémy chápou jinak než servisní firma: ABRA jako obchodní příležitost, ERPNext jako projekt a~Odoo jako opravu výrobku s~velmi jednoduchými stavy. Žádné ze srovnávaných řešení tak nespojuje evidenci servisních zakázek a~zařízení, tvorbu dokumentů podle vlastních šablon, podporu formátu ISDOC, jednoduché rozhraní a~bezplatný provoz na vlastním počítači či serveru. Tato mezera je hlavním důvodem pro vývoj vlastní aplikace.
+Ze srovnání vyplývá, že řešení se dělí do dvou skupin. Fakturační nástroje Fakturoid a~iDoklad jsou levné, přehledné a~mají vyřešenou českou legislativu, nepokrývají však servisní část procesu: evidenci zařízení, zakázek, provedené práce ani kalendář. Podnikové systémy ABRA, ERPNext, Odoo a~HELIOS některé z~těchto oblastí obsahují, ale za cenu složitého rozhraní, nutnosti delšího zaškolení a~u~proprietárních řešení i~vyšších nákladů. Pojem zakázky navíc tyto systémy chápou jinak než servisní firma: ABRA jako obchodní příležitost, ERPNext jako projekt a~Odoo jako opravu výrobku s~velmi jednoduchými stavy. Žádné ze srovnávaných řešení tak nespojuje evidenci servisních zakázek a~zařízení, tvorbu dokumentů podle vlastních šablon, podporu formátu \zk{ISDOC}, jednoduché rozhraní a~bezplatný provoz na vlastním počítači či serveru. Tato mezera je hlavním důvodem pro vývoj vlastní aplikace.
 
 \section{Inspirace pro návrh aplikace}\label{sec:reserse-inspirace}
 

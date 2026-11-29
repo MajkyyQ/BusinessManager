@@ -26,6 +26,37 @@ U~binárního vztahu se určuje \emph{kardinalita}: 1:1, 1:N, N:1 nebo M:N \cite
 
 \emph{Slabá entitní množina} nemá vlastní smysl bez entity, na které existenčně závisí \cite[s.~259]{Silberschatz2020}.
 
+Obrázek~\ref{fig:er-ukazka} ukazuje tyto pojmy na zjednodušeném E-R modelu části evidence servisní firmy.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, node distance=9mm and 12mm,
+    ent/.style={draw, fill=gray!8, minimum width=2.3cm, minimum height=0.8cm, align=center},
+    vztah/.style={draw, diamond, aspect=2, fill=white, inner sep=1.5pt, align=center, font=\scriptsize\sffamily},
+    vztahs/.style={vztah, double, double distance=1.2pt},
+    kar/.style={font=\scriptsize\sffamily, inner sep=1.5pt, fill=white},
+    upl/.style={double, double distance=1.2pt}]
+  \node[ent] (zak) {Zákazník};
+  \node[vztah, right=of zak] (vl) {vlastní};
+  \node[ent, right=of vl] (zar) {Zařízení};
+  \node[vztah, below=of zak] (zad) {zadává};
+  \node[ent, below=of zad] (zk) {Zakázka};
+  \node[vztah] (obs) at (zk -| vl) {obsahuje};
+  \node[vztahs, below=of zk] (ma) {má};
+  \node[ent, below=of ma] (uk) {Provedená práce};
+  \draw ([shift={(-2pt,-2pt)}]uk.south west) rectangle ([shift={(2pt,2pt)}]uk.north east);
+  \draw (zak) -- node[kar, above] {1} (vl);
+  \draw[upl] (vl) -- node[kar, above] {N} (zar);
+  \draw (zak) -- node[kar, right] {1} (zad);
+  \draw[upl] (zad) -- node[kar, right] {N} (zk);
+  \draw (zk) -- node[kar, above] {M} (obs);
+  \draw (obs) -| node[kar, pos=0.75, right] {N} (zar);
+  \draw (zk) -- node[kar, right] {1} (ma);
+  \draw[upl] (ma) -- node[kar, right] {N} (uk);
+\end{tikzpicture}
+\caption{Zjednodušený E-R model části evidence: kardinalita vztahů, úplná účast (dvojitá čára) a~slabá entitní množina Provedená práce (dvojitý obdélník) (zdroj: vlastní, notace podle \cite[s.~252--259]{Silberschatz2020})}\label{fig:er-ukazka}
+\end{figure}
+
 \emph{Generalizace} sdružuje entitní množiny se společnými atributy do jedné obecnější množiny \cite[s.~271--275]{Silberschatz2020}. Kniha uvádí dvě metody převodu generalizace na tabulky. Druhá z~nich vytvoří tabulku jen pro každou nižší entitní množinu, která obsahuje i~atributy obecné množiny. Lze ji použít, pokud je generalizace disjunktní a~úplná \cite[s.~278]{Silberschatz2020}.
 
 \subsection{Převod E-R modelu na tabulky}
@@ -50,7 +81,7 @@ Relace je v~\emph{první normální formě} (1NF), pokud jsou domény všech atr
 
 \subsection{Třetí a~Boyce--Coddova normální forma}
 
-Normální formy vyšších řádů se definují pomocí \emph{funkčních závislostí}. Relace je v~\emph{Boyce--Coddově normální formě} (BCNF), pokud je levá strana každé netriviální funkční závislosti nadklíčem relace \cite[s.~313--314]{Silberschatz2020}. \emph{Třetí normální forma} (3NF) tuto podmínku mírně uvolňuje. Každá relace v~BCNF je zároveň ve 3NF \cite[s.~317]{Silberschatz2020}.
+Normální formy vyšších řádů se definují pomocí \emph{funkčních závislostí}. Relace je v~\emph{Boyce--Coddově normální formě} (\zk{BCNF}), pokud je levá strana každé netriviální funkční závislosti nadklíčem relace \cite[s.~313--314]{Silberschatz2020}. \emph{Třetí normální forma} (3NF) tuto podmínku mírně uvolňuje. Každá relace v~\zk{BCNF} je zároveň ve 3NF \cite[s.~317]{Silberschatz2020}.
 
 Kniha uvádí, že pečlivě navržený E-R model, ve kterém jsou správně určeny všechny entitní množiny, vede ke schématu, které další normalizaci nepotřebuje \cite[s.~344]{Silberschatz2020}.
 
@@ -60,13 +91,13 @@ Kniha připouští, že návrhář někdy záměrně zvolí schéma s~redundantn
 
 \section{Integritní omezení}\label{sec:principy-omezeni}
 
-Integritní omezení zajišťují, že změny v~databázi neporuší konzistenci dat. Obvykle se určují při návrhu schématu a~deklarují v~příkazu \texttt{CREATE TABLE} \cite[s.~145--146]{Silberschatz2020}. Jazyk SQL nabízí tato omezení pro jednu relaci \cite[s.~146--149]{Silberschatz2020}:
+Integritní omezení zajišťují, že změny v~databázi neporuší konzistenci dat. Obvykle se určují při návrhu schématu a~deklarují v~příkazu \texttt{CREATE TABLE} \cite[s.~145--146]{Silberschatz2020}. Jazyk \zk{SQL} nabízí tato omezení pro jednu relaci \cite[s.~146--149]{Silberschatz2020}:
 \begin{itemize}
 \item \textbf{NOT NULL} zakazuje prázdnou hodnotu u~atributů, u~kterých nemá smysl. Kniha jako příklad uvádí studenta bez jména, protože takový řádek nenese užitečnou informaci \cite[s.~146]{Silberschatz2020}.
 \item \textbf{UNIQUE} určuje, že zadané atributy tvoří nadklíč, takže dva řádky nemohou mít stejné hodnoty \cite[s.~147]{Silberschatz2020}.
 \item \textbf{CHECK} zadává podmínku, kterou musí splnit každý řádek. Kniha ho doporučuje i~pro simulaci výčtového typu, kdy atribut smí nabývat jen hodnot z~daného seznamu \cite[s.~147--148]{Silberschatz2020}.
 \end{itemize}
-\emph{Referenční integrita} zajišťuje, že hodnota cizího klíče odkazuje na existující řádek. Pro případ smazání odkazovaného řádku SQL nabízí tři možnosti: operaci odmítnout, smazat i~odkazující řádky (\texttt{ON DELETE CASCADE}) nebo odkaz vynulovat (\texttt{SET NULL}) \cite[s.~149--150]{Silberschatz2020}. Odkazující sloupec musí mít s~primárním klíčem kompatibilní datový typ \cite[s.~149]{Silberschatz2020}.
+\emph{Referenční integrita} zajišťuje, že hodnota cizího klíče odkazuje na existující řádek. Pro případ smazání odkazovaného řádku \zk{SQL} nabízí tři možnosti: operaci odmítnout, smazat i~odkazující řádky (\texttt{ON DELETE CASCADE}) nebo odkaz vynulovat (\texttt{SET NULL}) \cite[s.~149--150]{Silberschatz2020}. Odkazující sloupec musí mít s~primárním klíčem kompatibilní datový typ \cite[s.~149]{Silberschatz2020}.
 
 \section{Datové typy}\label{sec:principy-typy}
 
@@ -82,14 +113,14 @@ Kniha uvádí, že indexy nejsou nutné pro správnost dat, ale jsou důležité
 
 \section{Objektově-relační mapování}\label{sec:principy-orm}
 
-ORM automaticky převádí objekty programovacího jazyka na řádky relací a~zpět \cite[s.~431]{Silberschatz2020}. Kniha jako příklad takového nástroje přímo popisuje ORM frameworku Django. Tabulky se definují třídami (modely), vztah M:N atributem \texttt{ManyToManyField} a~nástroj \texttt{migrate} z~modelů vytvoří nebo upraví databázové schéma \cite[s.~433--434]{Silberschatz2020}. Kniha tuto vrstvu popisuje jako místo, kde se zajišťuje dodržování obchodních pravidel \cite[s.~431]{Silberschatz2020}. Kniha dále doporučuje vést \emph{auditní záznam} (audit trail): u~každého vložení, změny a~smazání se uloží, kdo změnu provedl a~kdy \cite[s.~445]{Silberschatz2020}.
+\zk{ORM} automaticky převádí objekty programovacího jazyka na řádky relací a~zpět \cite[s.~431]{Silberschatz2020}. Kniha jako příklad takového nástroje přímo popisuje \zk{ORM} frameworku Django. Tabulky se definují třídami (modely), vztah M:N atributem \texttt{ManyToManyField} a~nástroj \texttt{migrate} z~modelů vytvoří nebo upraví databázové schéma \cite[s.~433--434]{Silberschatz2020}. Kniha tuto vrstvu popisuje jako místo, kde se zajišťuje dodržování obchodních pravidel \cite[s.~431]{Silberschatz2020}. Kniha dále doporučuje vést \emph{auditní záznam} (audit trail): u~každého vložení, změny a~smazání se uloží, kdo změnu provedl a~kdy \cite[s.~445]{Silberschatz2020}.
 
 \section{Ochrana dat před útokem SQL injection}\label{sec:principy-sql-injection}
 
-\emph{SQL injection} je útok, při kterém útočník místo běžného údaje, například jména, zadá do formuláře kus kódu SQL. Pokud aplikace sestaví dotaz prostým spojením textu dotazu a~vstupu uživatele, databáze tento kód provede. Kniha uvádí příklad, kdy vstup \texttt{X' or 'Y' = 'Y} změní podmínku dotazu tak, že platí vždy a~dotaz vrátí celou tabulku. Vstup \texttt{X'; drop table instructor; -{}-} dokonce tabulku smaže \cite[s.~189--190]{Silberschatz2020}. Stejným postupem lze obejít přihlášení, protože podmínka na jméno a~heslo se stane vždy pravdivou.
+\emph{SQL injection} je útok, při kterém útočník místo běžného údaje, například jména, zadá do formuláře kus kódu \zk{SQL}. Pokud aplikace sestaví dotaz prostým spojením textu dotazu a~vstupu uživatele, databáze tento kód provede. Kniha uvádí příklad, kdy vstup \texttt{X' or 'Y' = 'Y} změní podmínku dotazu tak, že platí vždy a~dotaz vrátí celou tabulku. Vstup \texttt{X'; drop table instructor; -{}-} dokonce tabulku smaže \cite[s.~189--190]{Silberschatz2020}. Stejným postupem lze obejít přihlášení, protože podmínka na jméno a~heslo se stane vždy pravdivou.
 
 Kniha jako obranu doporučuje \emph{předpřipravené dotazy} (prepared statements). Vstup uživatele se databázi předá jako parametr dotazu, ne jako součást jeho textu, a~databáze ho proto vždy považuje za data, nikdy za kód. Podle knihy se vstup uživatele smí do databáze předávat pouze přes parametry a~sestavování dotazů spojováním textu je vážné bezpečnostní riziko \cite[s.~190]{Silberschatz2020}. Druhým zdrojem rizika jsou dotazy, jejichž část se skládá podle volby uživatele, například název sloupce pro řazení. Takovou hodnotu má aplikace před použitím porovnat se seznamem povolených hodnot \cite[s.~438--439]{Silberschatz2020}.
 
 Hesla se podle knihy nemají ukládat jako text, ale jen jako jejich otisk (hash) spočítaný z~hesla a~náhodného řetězce (soli). Ani správce databáze pak heslo nezjistí a~stejná hesla dvou uživatelů mají různé otisky \cite[s.~414]{Silberschatz2020}.
 
-Omezovat znaky, které smí uživatel zadat, není podle dalších zdrojů vhodná ochrana. Organizace OWASP uvádí jako hlavní obranu parametrizované dotazy. Seznam povolených hodnot doporučuje jen pro části dotazu, jako je název sloupce nebo směr řazení, a~upozorňuje, že ani zkontrolovaná hodnota se nesmí do dotazu připojovat jako text \cite{owasp-sqli}. U~hesla by omezení znaků bezpečnost dokonce snížilo, protože zmenšuje počet možných hesel. Americký standard pro ověřování totožnosti proto doporučuje, aby systém v~hesle přijímal všechny tisknutelné znaky ASCII včetně mezery i~znaky Unicode \cite[odd.~3.1.1.2]{nist-800-63b}.
+Omezovat znaky, které smí uživatel zadat, není podle dalších zdrojů vhodná ochrana. Organizace \zk{OWASP} uvádí jako hlavní obranu parametrizované dotazy. Seznam povolených hodnot doporučuje jen pro části dotazu, jako je název sloupce nebo směr řazení, a~upozorňuje, že ani zkontrolovaná hodnota se nesmí do dotazu připojovat jako text \cite{owasp-sqli}. U~hesla by omezení znaků bezpečnost dokonce snížilo, protože zmenšuje počet možných hesel. Americký standard pro ověřování totožnosti proto doporučuje, aby systém v~hesle přijímal všechny tisknutelné znaky \zk{ASCII} včetně mezery i~znaky Unicode \cite[odd.~3.1.1.2]{nist-800-63b}.

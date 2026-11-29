@@ -6,24 +6,24 @@
 
 Aplikace ukládá data do relační databáze. Relační model byl zvolen, protože data mají pevnou strukturu a~jsou navzájem silně provázaná: zakázka patří zákazníkovi, obsahuje jeho zařízení a~navazují na ni práce, materiál, doklady a~platby. Vazby vyjadřují cizí klíče a~databáze hlídá jejich platnost, takže nemůže vzniknout například zakázka bez zákazníka. Podporovány jsou systémy SQLite (vývoj, provoz bez Dockeru) a~PostgreSQL~17 (provoz ve firmě); kód aplikace je pro oba stejný.
 
-Databáze je jediným místem, kde jsou uložena data aplikace. Soubory (fotografie, přílohy, šablony, logo) se do ní neukládají, obsahuje jen jejich cestu. Výsledné dokumenty se také neukládají, ale vždy se sestavují z~aktuálních dat. Aplikace s~databází pracuje výhradně přes ORM frameworku Django: každá tabulka je popsána modelem v~souboru \path{core/models.py} a~z~modelů vznikají migrace, které schéma vytvoří nebo upraví. Pro návrh jsou důležité tyto konvence:
+Databáze je jediným místem, kde jsou uložena data aplikace. Soubory (fotografie, přílohy, šablony, logo) se do ní neukládají, obsahuje jen jejich cestu. Výsledné dokumenty se také neukládají, ale vždy se sestavují z~aktuálních dat. Aplikace s~databází pracuje výhradně přes \zk{ORM} frameworku Django: každá tabulka je popsána modelem v~souboru \path{core/models.py} a~z~modelů vznikají migrace, které schéma vytvoří nebo upraví. Pro návrh jsou důležité tyto konvence:
 
 \begin{itemize}
 \item Každá tabulka má primární klíč \texttt{id}, cizí klíče se ukládají do sloupců s~příponou \texttt{\_id} a~u~každého je určeno chování při smazání odkazovaného záznamu (\texttt{PROTECT}, \texttt{CASCADE}, \texttt{SET\_NULL}). Databáze sama hlídá, aby cizí klíč neodkazoval na neexistující záznam (viz oddíl~\ref{sec:principy-odchylky}).
 \item Vazby M:N realizují vazební tabulky se dvěma cizími klíči, například \path{core_zakazka_zarizeni}.
-\item Peněžní částky se ukládají jako desetinná čísla s~pevnou přesností (\texttt{DecimalField}), aby nevznikaly zaokrouhlovací chyby. Datum a~čas se ukládá v~UTC.
+\item Peněžní částky se ukládají jako desetinná čísla s~pevnou přesností (\texttt{DecimalField}), aby nevznikaly zaokrouhlovací chyby. Datum a~čas se ukládá v~\zk{UTC}.
 \item Záznamy číselníků a~evidence mají sloupec \texttt{aktivni}; smazání v~aplikaci je jen deaktivace, takže historické zakázky a~doklady zůstávají úplné.
 \item Schéma obsahuje kromě klíčů i~omezení \texttt{UNIQUE} a~\texttt{CHECK} (tabulka~\ref{tab:principy-omezeni}). Formuláře je kontrolují už před uložením a~zobrazí srozumitelné hlášení.
 \end{itemize}
 
 \subsection{Schéma databáze}\label{sec:schema-databaze}
 
-Databáze obsahuje 30~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Navíc aplikace využívá tabulku uživatelských účtů \path{auth_user} frameworku Django. Schéma je rozděleno do tří obrázků: jádro databáze se zakázkou (obrázek~\ref{fig:db-zakazka}), doklady, platby, přijaté faktury a~kalendář (obrázek~\ref{fig:db-doklady}) a~uživatelé, oprávnění a~nastavení (obrázek~\ref{fig:db-ostatni}). Popisky na spojnicích udávají kardinalitu vazby.
+Databáze obsahuje 30~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Navíc aplikace využívá tabulku uživatelských účtů \path{auth_user} frameworku Django. Schéma je rozděleno do tří obrázků: jádro databáze se zakázkou (obrázek~\ref{fig:db-zakazka}), zakázka a~důležité doklady, platby a~kalendář (obrázek~\ref{fig:db-doklady}) a~uživatelé, oprávnění a~nastavení (obrázek~\ref{fig:db-ostatni}). Popisky na spojnicích udávají kardinalitu vazby.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[x=1cm, y=1cm]
-  \node[bm tabulka, fill=gray!25, font=\footnotesize\sffamily\bfseries] (zakazka) at (6.8,-3) {Zakazka};
+  \node[bm tabulka, fill=gray!25, font=\footnotesize\sffamily\bfseries] (zakazka) at (6.8,-3) {\shortstack{Zakázkový list\\[-1pt]{\scriptsize\mdseries (tabulka Zakazka)}}};
   \node[bm tabulka] (zakaznik) at (6.8,0) {Zakaznik};
   \node[bm tabulka] (zarizeni) at (3.2,0) {Zarizeni};
   \node[bm tabulka] (zkontakt) at (10.4,0) {ZakaznikKontakt};
@@ -62,7 +62,7 @@ Databáze obsahuje 30~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Na
 \centering
 \begin{tikzpicture}[x=1cm, y=1cm]
   \node[bm tabulka] (zakaznik) at (6.8,0) {Zakaznik};
-  \node[bm tabulka, fill=gray!25, font=\footnotesize\sffamily\bfseries] (zakazka) at (8.6,-2.6) {Zakazka};
+  \node[bm tabulka, fill=gray!25, font=\footnotesize\sffamily\bfseries] (zakazka) at (8.6,-2.6) {\shortstack{Zakázkový list\\[-1pt]{\scriptsize\mdseries (tabulka Zakazka)}}};
   \node[bm tabulka] (nabidka) at (3.2,0) {Nabidka};
   \node[bm tabulka] (pnab) at (0,-1.3) {PolozkaNabidky};
   \node[bm tabulka] (objed) at (10.4,0) {Objednavka};
@@ -95,7 +95,7 @@ Databáze obsahuje 30~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Na
   \draw (dodavatel) -- node[bm vazba] {1:N} (prijata);
   \draw (zakazka.east) to[out=0, in=0, looseness=1.15] node[bm vazba, pos=0.62] {1:N} (prijata.east);
 \end{tikzpicture}
-\caption{Schéma databáze -- doklady, platby, přijaté faktury a kalendář}\label{fig:db-doklady}
+\caption{Schéma databáze -- zakázka a~důležité doklady, platby a~kalendář}\label{fig:db-doklady}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -127,10 +127,10 @@ Databáze obsahuje 30~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Na
 
 \paragraph{Doklady.} Nabídka a~faktura mají vlastní tabulky položek (PolozkaNabidky, PolozkaFaktury) a~kromě odkazu na zákazníka obsahují i~\emph{kopii jeho údajů} (jméno, firmu, adresu, IČO a~DIČ) v~okamžiku vystavení. Pozdější změna adresy zákazníka tak vystavený doklad nezmění. Toto zdvojení údajů je záměrnou odchylkou od normalizace, kterou zdůvodňuje oddíl~\ref{sec:principy-odchylky}. Každá položka si při uložení spočítá cenu bez DPH a~s~DPH a~přepočítá součty dokladu. Podobu čísel dokladů určuje tabulka CiselnaRada. K~faktuře se váže platba (Platba).
 
-\paragraph{Kalendář a historie.} Tabulka KalendarUdalost uchovává ruční i~automatické události (přijetí a~vydání zakázky, vystavení a~zaplacení faktury, splatnost přijaté faktury), které vznikají signály modelů. Tabulka HistorieZmen zaznamenává, kdo, kdy a~co v~aplikaci změnil.
+\paragraph{Kalendář a historie.} Tabulka KalendarUdalost uchovává ruční i~automatické události (přijetí a~vydání zakázky, vystavení a~zaplacení faktury, splatnost přijaté faktury), které vznikají signály modelů. Vícedenní událost má vyplněný i~sloupec \texttt{datum\_do} a~omezení \texttt{CHECK} hlídá, že konec není dřív než začátek; sloupec \texttt{barva} nese jednu z~osmi povolených barev vlastní události. Tabulka HistorieZmen zaznamenává, kdo, kdy a~co v~aplikaci změnil.
 
 \paragraph{Přijaté faktury} od dodavatelů eviduje tabulka PrijataFaktura spolu s~číselníkem dodavatelů (Dodavatel). Nejsou součástí dokladů firmy, ale přehledu jejích závazků.
 
-\paragraph{Nastavení a~oprávnění.} Tabulky nastavení nemají vazby na evidenci zakázek a~obsahují údaje o~firmě (NastaveniFirmy, včetně odkazu na účet, který firmu založil), sazby DPH, číselné řady a~šablony dokumentů (SablonaDokumentu). Barvu a~pořadí stavů zakázky ukládá číselník StavZakazky. Tabulky Role a~Opravneni určují, co smí který zaměstnanec: zaměstnanci se přiřadí role a~role je svazek oprávnění. Šablona obsahuje jen vzhled dokumentu a~mapování polí ve formátu JSON, nikdy jeho data.
+\paragraph{Nastavení a~oprávnění.} Tabulky nastavení nemají vazby na evidenci zakázek a~obsahují údaje o~firmě (NastaveniFirmy, včetně odkazu na účet, který firmu založil), sazby DPH, číselné řady a~šablony dokumentů (SablonaDokumentu). Barvu a~pořadí stavů zakázky ukládá číselník StavZakazky. Tabulky Role a~Opravneni určují, co smí který zaměstnanec: zaměstnanci se přiřadí role a~role je svazek oprávnění. Když zaměstnanec z~firmy odejde, jeho záznam se nesmaže, ale deaktivuje. Aplikace mu přitom vypne přihlašovací účet a~zneplatní heslo, takže se už nepřihlásí, a~zápis o~tom uloží do historie změn. Účet v~tabulce \path{auth_user} zůstane, protože na něj odkazují sloupce jako \texttt{vystavil} nebo \texttt{vytvoril}, a~zaměstnanec tak zůstane uveden u~všech svých zakázek, prací a~dokladů. Šablona obsahuje jen vzhled dokumentu a~mapování polí ve formátu \zk{JSON}, nikdy jeho data.
 
 Popis všech tabulek s~účelem, sloupci, datovými typy, klíči a~integritními omezeními je součástí dokumentace aplikace\footnote{\url{https://github.com/MajkyyQ/BusinessManager/blob/main/docs/07-databaze.md}}. Úplný referenční přehled sloupců se generuje přímo z~modelů aplikace\footnote{\url{https://github.com/MajkyyQ/BusinessManager/blob/main/docs/databaze-tabulky.md}}, takže vždy odpovídá aktuální verzi.
