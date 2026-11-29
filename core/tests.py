@@ -565,16 +565,49 @@ class UcetZamestnanceTest(TestCase):
         from .models import Zamestnanec
         u = User.objects.create_user("eva", password="Puvodni-heslo-1"); z = Zamestnanec.objects.create(jmeno="Eva", uzivatel=u)
         self.assertContains(self.client.get(reverse("edit", args=["zamestnanec", z.pk])), 'value="eva"')
-        self.client.post(reverse("edit", args=["zamestnanec", z.pk]), {"jmeno": "Eva", "ucet_aktivni": "on", "ucet_jmeno": "eva", "ucet_admin": "on"})
+        self.client.post(reverse("edit", args=["zamestnanec", z.pk]), {"jmeno": "Eva", "aktivni": "on", "ucet_aktivni": "on", "ucet_jmeno": "eva", "ucet_admin": "on"})
         u.refresh_from_db(); self.assertTrue(u.is_staff); self.assertTrue(u.check_password("Puvodni-heslo-1"))
-        self.client.post(reverse("edit", args=["zamestnanec", z.pk]), {"jmeno": "Eva"})
-        u.refresh_from_db(); self.assertFalse(u.is_active)
+        self.client.post(reverse("edit", args=["zamestnanec", z.pk]), {"jmeno": "Eva", "aktivni": "on"})  # jen vypnuté přihlášení, zaměstnanec dál pracuje
+        u.refresh_from_db(); self.assertFalse(u.is_active); self.assertTrue(u.check_password("Puvodni-heslo-1"))
 
     def test_vlastni_ucet_nelze_vypnout(self):
         from .models import Zamestnanec
         z = Zamestnanec.objects.create(jmeno="Já", uzivatel=self.admin)
         r = self.client.post(reverse("edit", args=["zamestnanec", z.pk]), {"jmeno": "Já"})
         self.assertContains(r, "Vlastní účet nelze vypnout."); self.admin.refresh_from_db(); self.assertTrue(self.admin.is_active)
+
+    def test_vyrazeni_zamestnance_zrusi_ucet_a_zachova_zakazky(self):
+        """Odchod z firmy (tlačítko Deaktivovat): účet se vypne a heslo zneplatní, zakázky a doklady zůstanou."""
+        from .models import HistorieZmen, StavZakazky, Zakazka, Zakaznik, Zamestnanec
+        u = User.objects.create_user("karel", password="Puvodni-heslo-1", is_staff=True); z = Zamestnanec.objects.create(jmeno="Karel", uzivatel=u)
+        zak = Zakazka.objects.create(zakaznik=Zakaznik.objects.create(firma="A"), stav=StavZakazky.objects.first(), cislo_zakazky="Z1"); zak.zamestnanci.add(z)
+        jinde = self.client_class(); jinde.force_login(u)  # Karel je zrovna přihlášený
+        self.assertContains(self.client.get(reverse("delete", args=["zamestnanec", z.pk])), "přihlašovací účet se zruší")
+        self.client.post(reverse("delete", args=["zamestnanec", z.pk]))
+        z.refresh_from_db(); u.refresh_from_db()
+        self.assertFalse(z.aktivni); self.assertFalse(u.is_active); self.assertFalse(u.has_usable_password())
+        self.assertFalse(self.client.login(username="karel", password="Puvodni-heslo-1"))
+        self.assertEqual(jinde.get(reverse("dashboard")).status_code, 302)  # otevřená relace ho při dalším kliknutí odhlásí
+        self.assertIn(z, zak.zamestnanci.all()); self.assertTrue(User.objects.filter(pk=u.pk).exists())
+        self.assertTrue(HistorieZmen.objects.filter(akce="Účet", nova_hodnota__contains="zrušen").exists())
+        # znovuzapnutí v kartě zaměstnance chce nové heslo
+        r = self.client.post(reverse("edit", args=["zamestnanec", z.pk]), {"jmeno": "Karel", "aktivni": "on", "ucet_aktivni": "on", "ucet_jmeno": "karel"})
+        self.assertContains(r, "zadejte nové heslo")
+        self.client.post(reverse("edit", args=["zamestnanec", z.pk]), {"jmeno": "Karel", "aktivni": "on", "ucet_aktivni": "on", "ucet_jmeno": "karel",
+                                                                    "ucet_heslo": "Nove-heslo-77", "ucet_heslo2": "Nove-heslo-77"})
+        self.assertTrue(self.client.login(username="karel", password="Nove-heslo-77"))
+
+    def test_neaktivni_zamestnanec_ve_formulari_prijde_o_ucet(self):
+        from .models import Zamestnanec
+        u = User.objects.create_user("lida", password="Puvodni-heslo-1"); z = Zamestnanec.objects.create(jmeno="Lída", uzivatel=u)
+        self.client.post(reverse("edit", args=["zamestnanec", z.pk]), {"jmeno": "Lída", "ucet_aktivni": "on", "ucet_jmeno": "lida"})  # odškrtnuté Aktivní
+        u.refresh_from_db(); self.assertFalse(u.is_active); self.assertFalse(u.has_usable_password())
+
+    def test_sebe_vyradit_nelze(self):
+        from .models import Zamestnanec
+        z = Zamestnanec.objects.create(jmeno="Já", uzivatel=self.admin)
+        self.client.post(reverse("delete", args=["zamestnanec", z.pk]))
+        z.refresh_from_db(); self.admin.refresh_from_db(); self.assertTrue(z.aktivni); self.assertTrue(self.admin.is_active)
 
     def test_nastaveni_bez_odkazu_do_databaze(self):
         self.assertNotContains(self.client.get(reverse("nastaveni")), "/admin/auth/user/")
@@ -1798,3 +1831,42 @@ class OmezeniPokusuPrihlaseniTest(TestCase):
         for _ in range(3): self.prihlas("spatne")
         cache.clear(); self.client.cookies.clear()  # nová relace prohlížeče a prázdná paměť jako po restartu
         self.assertContains(self.prihlas("Spravne-heslo-1"), "Přihlášení je zablokované")
+
+
+class KalendarRozsahTest(TestCase):
+    """Vlastní událost od–do (dovolená, naplánovaná práce) a barva vlastní události."""
+    def setUp(self):
+        NastaveniFirmy.objects.get_or_create(nazev_firmy="Servis")
+        self.u = User.objects.create_user("admin", password="x", is_staff=True); self.client.force_login(self.u)
+
+    def test_vicedenni_udalost_v_kazdem_dni(self):
+        from .models import KalendarUdalost
+        r = self.client.post(reverse("create", args=["kalendarudalost"]), {"nazev": "Dovolená Karel", "typ": "Vlastní událost",
+                             "datum": "2026-12-12T00:00", "datum_do": "2026-12-18T23:59", "barva": "#15803d"})
+        self.assertEqual(r.status_code, 302)
+        e = KalendarUdalost.objects.get(nazev="Dovolená Karel"); self.assertEqual(e.vytvoril, self.u); self.assertTrue(e.vicedenni)
+        r = self.client.get(reverse("kalendar") + "?v=month&d=2026-12-01")
+        dny = [c for row in r.context["rows"] for c in row if any(x.pk == e.pk for x in c["ev"])]
+        self.assertEqual([c["d"].day for c in dny], list(range(12, 19)))
+        self.assertContains(r, "style=\"background:#15803d\" title=", count=7 * 2)  # pruh v buňce i v okně „všechny události dne“
+        # týden, který začal až po začátku dovolené
+        r = self.client.get(reverse("kalendar") + "?v=day&d=2026-12-15"); self.assertContains(r, "Dovolená Karel")
+        self.assertNotContains(self.client.get(reverse("kalendar") + "?v=day&d=2026-12-19"), "Dovolená Karel")
+
+    def test_konec_pred_zacatkem_nejde(self):
+        from .models import KalendarUdalost
+        r = self.client.post(reverse("create", args=["kalendarudalost"]), {"nazev": "Špatně", "typ": "Vlastní událost",
+                             "datum": "2026-12-12T10:00", "datum_do": "2026-12-11T10:00"})
+        self.assertContains(r, "Konec události nesmí být dřív než její začátek."); self.assertFalse(KalendarUdalost.objects.exists())
+
+    def test_nahodna_barva_se_nemeni(self):
+        from .models import KalendarUdalost
+        self.client.post(reverse("create", args=["kalendarudalost"]), {"nazev": "Schůzka", "typ": "Vlastní událost", "datum": "2026-12-12T10:00", "barva": ""})
+        e = KalendarUdalost.objects.get(); self.assertIn(e.barva, [b for b, _ in KalendarUdalost.BARVY])
+        b = e.barva; e.popis = "x"; e.save(); e.refresh_from_db(); self.assertEqual(e.barva, b)
+        self.assertContains(self.client.get(reverse("create", args=["kalendarudalost"])), "Náhodně")
+
+    def test_automaticke_udalosti_bez_barvy(self):
+        from .models import KalendarUdalost
+        e = KalendarUdalost.objects.create(nazev="Přijato", typ="Přijetí zakázky", automaticka=True)
+        self.assertEqual(e.barva, "")

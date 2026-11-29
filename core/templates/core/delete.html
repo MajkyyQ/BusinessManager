@@ -1,2 +1,3 @@
 {% extends "core/base.html" %}{% block content %}<h3>{% if o.aktivni is not None %}Deaktivovat{% else %}Smazat{% endif %}: {{ o }}?</h3>
+{% if slug == "zamestnanec" %}<p class="text-muted" style="max-width:46rem">Zaměstnanec, který odešel z firmy, se vyřadí: zmizí z nabídky u nových zakázek a jeho přihlašovací účet se zruší (nepřihlásí se a heslo přestane platit). U zakázek, prací, dokladů a v historii zůstane uveden.{% if o.uzivatel %} Účet „{{ o.uzivatel.username }}“ lze později znovu zapnout v jeho kartě s novým heslem.{% endif %}</p>{% endif %}
 <form method="post" hx-boost="false">{% csrf_token %}<button class="btn btn-danger">Potvrdit</button> <a class="btn btn-secondary" href="{{ zrusit }}">Zpět</a></form>{% endblock %}

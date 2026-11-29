@@ -130,6 +130,13 @@ class Zamestnanec(models.Model):
     uzivatel = models.OneToOneField(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="uživatelský účet")
     role = models.ManyToManyField("Role", blank=True)
     def __str__(self): return f"{self.jmeno} {self.prijmeni}".strip()
+    def zrus_ucet(self):
+        """Odchod z firmy: vypne přihlašovací účet a zneplatní heslo (případné znovuzapnutí vyžaduje nové heslo).
+        Účet se nemaže, aby u zakázek, dokladů a v historii zůstalo, kdo co vytvořil. Vrátí popis pro historii, nebo ""."""
+        u = self.uzivatel
+        if not u or (not u.is_active and not u.has_usable_password()): return ""
+        u.is_active = False; u.set_unusable_password(); u.save(update_fields=["is_active", "password"])
+        return f"účet {u.username} zrušen (vypnut, heslo zneplatněno)"
 class Opravneni(models.Model):
     class Meta: verbose_name = "oprávnění"; verbose_name_plural = "Oprávnění"
     kod = models.CharField(max_length=100, unique=True); nazev = C(); popis = T()
@@ -312,19 +319,39 @@ class PrijataFaktura(models.Model):
     @property
     def po_splatnosti(self): return self.stav != "Zaplaceno" and self.datum_splatnosti is not None and self.datum_splatnosti < timezone.localdate()
     def __str__(self): return f"Přijatá faktura {self.cislo_faktury} ({self.dodavatel})"
+# barvy vlastních událostí kalendáře: všechny mají s bílým textem kontrast aspoň 4,5 : 1 (WCAG AA) ve světlém i tmavém vzhledu
+BARVY_UDALOSTI = (("#1d4ed8", "modrá"), ("#15803d", "zelená"), ("#b91c1c", "červená"), ("#c2410c", "oranžová"),
+                  ("#7e22ce", "fialová"), ("#be185d", "růžová"), ("#0f766e", "tyrkysová"), ("#57534e", "šedá"))
 class KalendarUdalost(models.Model):
+    BARVY = BARVY_UDALOSTI
     TYPY = ("Přijetí zakázky", "Vydání zařízení", "Fakturováno", "Zaplaceno", "Přijatá faktura", "Splatnost faktury", "Zaplaceno dodavateli", "Vlastní událost")
     class Meta:
         verbose_name = "událost kalendáře"; verbose_name_plural = "Kalendář"; ordering = ["-datum"]
         constraints = [VYCET("typ", ("Přijetí zakázky", "Vydání zařízení", "Fakturováno", "Zaplaceno", "Přijatá faktura", "Splatnost faktury",
-                                     "Zaplaceno dodavateli", "Vlastní událost"), "kalendar_typ_platny", prazdne=False)]
-    nazev = models.CharField(max_length=200); popis = T(); datum = models.DateTimeField(default=timezone.now)
+                                     "Zaplaceno dodavateli", "Vlastní událost"), "kalendar_typ_platny", prazdne=False),
+                       models.CheckConstraint(condition=Q(datum_do__isnull=True) | Q(datum_do__gte=models.F("datum")), name="kalendar_do_po_od",
+                                              violation_error_message="Konec události nesmí být dřív než její začátek."),
+                       VYCET("barva", [b for b, _ in BARVY_UDALOSTI], "kalendar_barva_platna")]
+    nazev = models.CharField(max_length=200); popis = T(); datum = models.DateTimeField("od", default=timezone.now)
+    datum_do = models.DateTimeField("do", null=True, blank=True, help_text="Nepovinné. Vyplňte u vícedenní události, např. dovolené nebo naplánované práce.")
+    barva = C(7, choices=BARVY_UDALOSTI, help_text="Barva vlastní události v kalendáři. Když ji nevyberete, přidělí se náhodně.")
     typ = C(30, choices=[(x, x) for x in TYPY], default="Vlastní událost")
     automaticka = models.BooleanField(default=False, editable=False)
     zakazka = FK(Zakazka); faktura = FK(Faktura); platba = FK(Platba); vytvoril = FK(User)
     prijata_faktura = models.ForeignKey(PrijataFaktura, on_delete=models.CASCADE, null=True, blank=True, verbose_name="přijatá faktura")
     zamestnanci = models.ManyToManyField(Zamestnanec, blank=True)
     def __str__(self): return self.nazev
+    def clean(self):
+        if self.datum_do and self.datum and self.datum_do < self.datum:
+            raise ValidationError({"datum_do": "Konec události nesmí být dřív než její začátek."})
+    def save(self, *a, **k):
+        if self.typ == "Vlastní událost" and not self.barva:  # „náhodně“: barva se vybere jednou a pak už se nemění
+            import random
+            self.barva = random.choice(self.BARVY)[0]
+        super().save(*a, **k)
+    @property
+    def vicedenni(self):
+        return bool(self.datum_do) and timezone.localtime(self.datum_do).date() > timezone.localtime(self.datum).date()
 class HistorieZmen(models.Model):
     class Meta: verbose_name = "změna"; verbose_name_plural = "Historie změn"; ordering = ["-datum"]
     uzivatel = FK(User); datum = models.DateTimeField(auto_now_add=True); typ_objektu = C(50); id_objektu = models.BigIntegerField(null=True)  # stejný typ jako primární klíče (BigAutoField)

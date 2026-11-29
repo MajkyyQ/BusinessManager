@@ -452,7 +452,9 @@ Tabulka `core_kalendarudalost` – událost kalendáře.
 | `id` | celé číslo, PK | ano |  |
 | `nazev` | text (200) | ano |  |
 | `popis` | dlouhý text | ne |  |
-| `datum` | datum a čas | ano |  |
+| `datum` | datum a čas | ano | od |
+| `datum_do` | datum a čas | ne | do – Nepovinné. Vyplňte u vícedenní události, např. dovolené nebo naplánované práce. |
+| `barva` | text (7); hodnoty: „#1d4ed8“, „#15803d“, „#b91c1c“, „#c2410c“, „#7e22ce“, „#be185d“, „#0f766e“, „#57534e“ | ne | Barva vlastní události v kalendáři. Když ji nevyberete, přidělí se náhodně. |
 | `typ` | text (30); hodnoty: „Přijetí zakázky“, „Vydání zařízení“, „Fakturováno“, „Zaplaceno“, „Přijatá faktura“, „Splatnost faktury“, „Zaplaceno dodavateli“, „Vlastní událost“ | ne |  (výchozí Vlastní událost) |
 | `automaticka` | logická hodnota | ano |  (výchozí ne) |
 | `zakazka_id` | FK → Zakazka (PROTECT) | ne |  |
@@ -464,6 +466,8 @@ Tabulka `core_kalendarudalost` – událost kalendáře.
 **Integritní omezení:**
 
 - `kalendar_typ_platny` – CHECK `"typ" IN ('Přijetí zakázky', 'Vydání zařízení', 'Fakturováno', 'Zaplaceno', 'Přijatá faktura', 'Splatnost faktury', 'Zaplaceno dodavateli', 'Vlastní událost')`
+- `kalendar_do_po_od` – CHECK `("datum_do" IS NULL OR "datum_do" >= ("datum"))`
+- `kalendar_barva_platna` – CHECK `("barva" IN ('#1d4ed8', '#15803d', '#b91c1c', '#c2410c', '#7e22ce', '#be185d', '#0f766e', '#57534e') OR "barva" = '')`
 
 ## HistorieZmen
 

@@ -8,6 +8,7 @@ from django.forms import modelform_factory
 from django.http import Http404
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
+import copy
 import operator
 from functools import reduce
 from decimal import Decimal
@@ -224,6 +225,9 @@ class BaseForm(forms.ModelForm):
                 f.queryset = Zamestnanec.objects.filter(Q(aktivni=True) | Q(pk__in=ted)).order_by("prijmeni", "jmeno")
                 f.widget = forms.CheckboxSelectMultiple(attrs={"class": "bm-volby"}); f.widget.choices = f.choices; continue
             if s in ("opravneni", "role") and isinstance(f, forms.ModelMultipleChoiceField): zaskrtavatka(f, s); continue
+            if n == "barva" and isinstance(f, forms.ChoiceField):  # barva vlastní události: 8 koleček + Náhodně
+                f.choices = [("", "Náhodně")] + [(b, mark_safe(f'<span class="bm-vzorek" style="background:{b}"></span>{escape(nazev)}')) for b, nazev in KalendarUdalost.BARVY]
+                f.widget = forms.RadioSelect(attrs={"class": "bm-volby"}); f.widget.choices = f.choices; continue
             if n == "sazba_dph":
                 f.widget = SazbaDPHWidget()
                 if not self.instance.pk and not self.initial.get(n): self.initial[n] = vychozi_dph()
@@ -621,17 +625,20 @@ class ZamestnanecForm(forms.ModelForm):
         if u: self.initial.update(ucet_aktivni=u.is_active, ucet_jmeno=u.username, ucet_admin=u.is_staff or u.is_superuser)
     def clean(self):
         c = super().clean(); u = self.instance.uzivatel if self.instance.pk else None
+        if "aktivni" in self.fields and not c.get("aktivni"): c["ucet_aktivni"] = False  # vyřazený (neaktivní) zaměstnanec se nepřihlásí
         if u and u.is_superuser and not (self.prihlaseny and self.prihlaseny.is_superuser) and self.zmena_uctu(c, u):
             self.add_error(None, "Účet hlavního administrátora (založený v průvodci prvním spuštěním) může měnit jen hlavní administrátor.")
             return c
         if not c.get("ucet_aktivni"):
-            if u and self.prihlaseny and u.pk == self.prihlaseny.pk: self.add_error("ucet_aktivni", "Vlastní účet nelze vypnout.")
+            if u and self.prihlaseny and u.pk == self.prihlaseny.pk:
+                self.add_error("aktivni" if "aktivni" in self.fields and not c.get("aktivni") else "ucet_aktivni", "Vlastní účet nelze vypnout.")
             return c
         jm = (c.get("ucet_jmeno") or "").strip(); c["ucet_jmeno"] = jm
         if not jm: self.add_error("ucet_jmeno", "Zadejte přihlašovací jméno.")
         elif User.objects.filter(username__iexact=jm).exclude(pk=u.pk if u else None).exists(): self.add_error("ucet_jmeno", "Toto jméno už používá jiný účet.")
         h, h2 = c.get("ucet_heslo") or "", c.get("ucet_heslo2") or ""
         if not u and not h: self.add_error("ucet_heslo", "Zadejte heslo pro nový účet.")
+        elif u and not h and not u.has_usable_password(): self.add_error("ucet_heslo", "Účet byl zrušen při vyřazení zaměstnance, zadejte nové heslo.")
         if h or h2:
             if h != h2: self.add_error("ucet_heslo2", "Hesla se neshodují.")
             else:
@@ -650,6 +657,7 @@ class ZamestnanecForm(forms.ModelForm):
         """Vytvoří / upraví / vypne účet zaměstnance; vrátí popis změny pro historii (bez hesla)."""
         c = self.cleaned_data; u = z.uzivatel
         if not c.get("ucet_aktivni"):
+            if not z.aktivni: return z.zrus_ucet()  # odchod z firmy: účet i heslo se zruší
             if u and u.is_active: u.is_active = False; u.save(update_fields=["is_active"]); return f"účet {u.username} vypnut"
             return ""
         nov = u is None; u = u or User(); zm = []
@@ -695,7 +703,7 @@ ROZVRH = {  # slug -> (úvodní text, [(nadpis sekce, [(pole, šířka 1–12)])
     "priloha": ("Příloha zakázky, např. PDF, dokument nebo tabulka. Typ souboru se pozná z přípony a kdo přílohu nahrál, se zapíše automaticky.",
                  [("Příloha", [("nazev", 6), ("soubor", 6), ("zakazky", 12), ("poznamka", 12)])]),
     "kalendarudalost": ("Vlastní záznam do kalendáře, např. schůzka, výjezd nebo připomínka. Události zakázek a faktur se do kalendáře zapisují samy.",
-                 [("Událost", [("nazev", 6), ("datum", 3), ("typ", 3), ("popis", 12)]),
+                 [("Událost", [("nazev", 6), ("typ", 6), ("datum", 6), ("datum_do", 6), ("barva", 12), ("popis", 12)]),
                   ("Zařazení", [("zakazka", 6), ("zamestnanci", 6)]),
                   ("Další vazby (nepovinné)", [("faktura", 4), ("platba", 4), ("prijata_faktura", 4)])]),
 }
@@ -707,7 +715,16 @@ def delete(request, slug, pk):
     detail_url = reverse("detail", args=[slug, pk])
     if request.method == "POST":
         if hasattr(o, "aktivni"):
-            o.aktivni = False; o.save(); log(request, o, "Deaktivace", "aktivni", True, False); messages.success(request, "Záznam byl deaktivován (smazání se u záznamů s historií neprovádí).")
+            if slug == "zamestnanec" and o.uzivatel_id:
+                if o.uzivatel_id == request.user.pk: messages.error(request, "Sami sebe vyřadit nelze."); return redirect(detail_url)
+                if o.uzivatel.is_superuser and not request.user.is_superuser:
+                    messages.error(request, "Hlavního administrátora může vyřadit jen hlavní administrátor."); return redirect(detail_url)
+            with transaction.atomic():
+                o.aktivni = False; o.save(); log(request, o, "Deaktivace", "aktivni", True, False)
+                zprava = o.zrus_ucet() if slug == "zamestnanec" else ""
+                if zprava: log(request, o, "Účet", "uzivatel", "", zprava)
+            messages.success(request, "Zaměstnanec byl vyřazen a jeho přihlašovací účet zrušen. U zakázek a dokladů zůstává uveden." if zprava else
+                             "Záznam byl deaktivován (smazání se u záznamů s historií neprovádí).")
             return redirect(safe_next(request) or zpet_url(request) or reverse("list", args=[slug]))
         try: log(request, o, "Smazání"); o.delete(); messages.success(request, "Smazáno.")
         except ProtectedError: messages.error(request, "Záznam nelze smazat, je na něj navázán jiný záznam."); return redirect(safe_next(request) or zpet_url(request) or detail_url)
@@ -730,7 +747,7 @@ def plocha_home(request):
     if prvni and (prvni["vse"] or prvni["skryto"]): prvni = None
     return R(request, "plocha_home", sec="plocha", q=q, res=res, recent=[by[i] for i in ids if i in by], prvni=prvni,
         otevrene=Zakazka.objects.exclude(stav__nazev__in=CLOSED).select_related("zakaznik", "stav").order_by("-datum_vytvoreni")[:15],
-        dnes=KalendarUdalost.objects.filter(datum__date=timezone.localdate()).order_by("datum"))
+        dnes=udalosti_v_obdobi(timezone.localdate(), timezone.localdate() + timedelta(1)).order_by("datum"))
 
 def hlavni_akce(z, ma_praci, ma_nabidku, ma_fakturu):
     """Jeden doporučený další krok podle stavu zakázky; na stránce je zvýrazněn jako hlavní tlačítko."""
@@ -801,7 +818,8 @@ def plocha(request, pk):
     return R(request, "plocha", **stav_ctx(request, z), hlavni=hlavni, akce_modulu=moduly.akce_zakazky(request, z), sec="zakazky", crumbs=[("📋 Zakázky", reverse("list", args=["zakazka"])), (str(z), None)], tabs=tabs, pril=pril, hist=hist, z=z, items=items, foto=foto, dok=dok, nxt=request.path, zarizeni=z.zarizeni.all(),
              kontakty=z.zakazkakontakt_set.select_related("kontakt"), zam=zapojeni_zamestnanci(z), ukony=ukony, mat=mat, sum_u=sum_u, sum_m=sum_m, platby=platby,
              zapl=zapl, ma_fakturu=ma_fakturu, dodatecna_platba=bool(z.stav and z.stav.nazev == "Vydáno" and not zapl and not ma_fakturu), k_zaplaceni=sum((x["s"] for x in nabidka_polozky(z)), Decimal(0)), zpusoby_na_miste=Platba.NA_MISTE,
-             obrazky_platby=moduly.obrazky_platby(request, z, Platba.NA_MISTE) if not zapl else {})
+             obrazky_platby=moduly.obrazky_platby(request, z, Platba.NA_MISTE) if not zapl else {},
+             planovano=KalendarUdalost.objects.filter(zakazka=z, typ="Vlastní událost").order_by("datum"))
 
 # ---------------- Nabídka ze zakázky ----------------
 def nabidka_polozky(z):
@@ -974,6 +992,10 @@ def dokumenty(request):
 MES = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"]
 KCSS = {"Přijetí zakázky": "primary", "Vydání zařízení": "success", "Fakturováno": "warning text-dark", "Zaplaceno": "info text-dark",
         "Přijatá faktura": "dark", "Splatnost faktury": "danger", "Zaplaceno dodavateli": "info text-dark"}
+def udalosti_v_obdobi(od, do):
+    """Události, které do období [od, do) aspoň zčásti zasahují (i vícedenní, které začaly dřív)."""
+    return KalendarUdalost.objects.filter(datum__date__lt=do).filter(Q(datum__date__gte=od) | Q(datum_do__date__gte=od))
+
 def kalendar(request):
     from datetime import date, timedelta
     import calendar as cal
@@ -989,14 +1011,19 @@ def kalendar(request):
         start = d - timedelta(d.weekday()); end = start + timedelta(7); prev, nxt = d - timedelta(7), d + timedelta(7); title = f"{start:%d.%m.} – {end - timedelta(1):%d.%m.%Y}"
     else:
         start, end, prev, nxt, title = d, d + timedelta(1), d - timedelta(1), d + timedelta(1), f"{d:%d.%m.%Y}"
-    qs = KalendarUdalost.objects.filter(datum__date__gte=start, datum__date__lt=end).select_related("zakazka", "faktura", "prijata_faktura")
+    qs = udalosti_v_obdobi(start, end).select_related("zakazka", "faktura", "prijata_faktura")
     if typ: qs = qs.filter(typ__in=typ)
     if zam: qs = qs.filter(zamestnanci__pk__in=zam)
     by = {}
     for e in qs.distinct().order_by("datum"):
         e.css = KCSS.get(e.typ, "secondary")
         if e.typ == "Splatnost faktury" and e.prijata_faktura and e.prijata_faktura.stav == "Zaplaceno": e.css = "success"
-        by.setdefault(timezone.localtime(e.datum).date(), []).append(e)
+        od = timezone.localtime(e.datum).date(); do = max(od, timezone.localtime(e.datum_do).date()) if e.datum_do else od
+        x = max(od, start)
+        while x <= do and x < end:  # vícedenní událost se ukáže v každém dni rozsahu (pruh přes dny)
+            k = copy.copy(e); k.zac, k.kon = x == od, x == do
+            by.setdefault(x, []).append(k); x += timedelta(1)
+    for den in by.values(): den.sort(key=lambda k: (not k.vicedenni, k.datum))  # vícedenní pruhy nahoře, ať navazují
     today = timezone.localdate()
     days = [{"d": x, "ev": by.get(x, []), "today": x == today, "out": x.month != d.month} for x in (start + timedelta(i) for i in range((end - start).days))]
     qq = urlencode([("typ", t) for t in typ] + [("zam", z) for z in zam])
@@ -1007,13 +1034,13 @@ def kalendar(request):
         filtr=filtr, nxtpath=request.get_full_path(),
         rychla=rychla_udalost(request, d))
 
-RYCHLA_POLE = ("nazev", "datum", "typ", "popis")  # pole rychlého pop-upu; zbytek formuláře je pod „Rozšířené možnosti“
+RYCHLA_POLE = ("nazev", "datum", "datum_do", "barva", "popis")  # pole rychlého pop-upu; zbytek formuláře je pod „Rozšířené možnosti“
 def rychla_udalost(request, d):
     """Pop-up „Nová událost“ v kalendáři: stejný formulář jako stránka + Událost, jen se nejdřív ukážou základní pole."""
     Form = modelform_factory(KalendarUdalost, form=BaseForm, fields="__all__", exclude=["vytvoril"], formfield_callback=cb)
     form = Form(initial={"datum": f"{d:%Y-%m-%d}T09:00"})
     _, sekce = sekce_formulare("kalendarudalost", form)
-    zaklad = [(form[n], {"nazev": 12, "datum": 6, "typ": 6, "popis": 12}[n]) for n in RYCHLA_POLE]
+    zaklad = [(form[n], {"nazev": 12, "datum": 6, "datum_do": 6, "barva": 12, "popis": 12}[n]) for n in RYCHLA_POLE]
     rozsirene = [(t, [(f, w) for f, w in pp if f.name not in RYCHLA_POLE]) for t, pp in sekce]
     return {"form": form, "zaklad": zaklad, "rozsirene": [x for x in rozsirene if x[1]], "url": reverse("create", args=["kalendarudalost"])}
 
