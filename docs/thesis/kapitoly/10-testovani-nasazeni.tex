@@ -22,10 +22,10 @@ Aplikace byla testována ve všech třech fázích. Vývojové testování tvoř
 
 Aplikace byla testována na vývojovém počítači autora.
 \begin{itemize}
-\item počítač: Lenovo Legion~7, operační systém Windows~11 Home 24H2, procesor Intel Core i9 14900HX , paměť \zk{RAM} 32GB,
+\item počítač: Lenovo Legion~7, operační systém Windows~11 Home 24H2, procesor Intel Core i9 14900HX, paměť \zk{RAM} 32~GB,
 \item Python~3.10 (vývojová instalace s~databází SQLite) a~Python~3.12 (instalace v~Dockeru, kde je součástí obrazu kontejneru), v~obou případech Django~5.2,
 \item databáze SQLite (vývojová instalace) a~PostgreSQL (instalace v~Dockeru, která odpovídá provozu ve firmě),
-\item webový prohlížeč Mozilla FireFox.
+\item webový prohlížeč Mozilla Firefox.
 \end{itemize}
 
 Aplikace se vyvíjí a~průběžně testuje nad databází SQLite. Ta je uložena v~jednom souboru a~nevyžaduje instalaci databázového serveru, takže vývoj a~spouštění testů jsou jednoduché a~rychlé. Ve firmě však aplikace poběží nad databází PostgreSQL v~Dockeru, která lépe zvládá souběžnou práci více uživatelů. Oba systémy se v~některých podrobnostech liší, například v~kontrole integritních omezení nebo v~porovnávání textu. Aplikace k~databázi přistupuje jen přes \zk{ORM} frameworku Django (oddíl~\ref{sec:principy-orm}), takže stejný kód funguje nad oběma systémy. Aby se ověřilo, že se aplikace chová stejně i~v~reálném provozu, byly všechny automatické testy spuštěny nad SQLite i~nad PostgreSQL.
