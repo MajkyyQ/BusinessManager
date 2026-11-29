@@ -13,7 +13,7 @@ Univerzita Jana Evangelisty Purkyně v Ústí nad Labem, Přírodovědecká faku
 | `kapitoly/` | text jednotlivých kapitol (`dokumentace/`, `navrh/`, `reserse/` jsou vložené podkapitoly) |
 | `prilohy/` | přílohy práce |
 | `obrazky/` | obrázky a snímky obrazovek použité v práci |
-| `er-diagram/` | ER diagramy databáze (PDF a PNG) |
+| `er-diagram/` | starší ER diagramy databáze (PDF a PNG, stav z 4. 11. 2026); aktuální schéma je v [docs/07-databaze.md](../07-databaze.md) |
 | `reserse/` | podklady k rešerši existujících systémů a bibliografie rešerše (`reserse.bib`) |
 | `thesis.bib` | bibliografie práce |
 | `kitheses.cls`, `LOGO_PRF_*.jpg`, `LICENSE` | šablona KI UJEP pro závěrečné práce (šablona je pod licencí GPL-3.0, viz `LICENSE`) |

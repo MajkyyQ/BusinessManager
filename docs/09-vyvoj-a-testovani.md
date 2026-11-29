@@ -39,6 +39,7 @@ Nastavení se čte z proměnných prostředí a ze souboru `.env` ve složce apl
 | `CSRF_TRUSTED_ORIGINS` | adresy včetně `http://` a portu, ze kterých se odesílají formuláře | prázdné |
 | `DB_ENGINE` | `postgres` = PostgreSQL, jinak SQLite | SQLite |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | připojení k PostgreSQL | `businessmanager`, `localhost`, `5432` |
+| `MODULY_VYPNUTE` | volitelné moduly, které se nemají načíst (čárkami), např. `email` | prázdné |
 | `LIBREOFFICE` | cesta k programu LibreOffice, pokud není ve standardním umístění | hledá se automaticky |
 | `LIBREOFFICE_LIMIT` | kolik sekund smí trvat jeden převod v LibreOffice, než se zkusí znovu | 180 |
 
@@ -69,7 +70,7 @@ Každý test si vytvoří vlastní prázdnou databázi, takže výsledek nezávi
 | `TvorbaDokladuZeZakazkyTest` | 7 | objednávka a faktura se zakládají ze zakázky; kontrola zákazníka a zakázky; tlačítka Pokračovat po vytvoření dokladu |
 | `PrijataFakturaRucneTest` | 3 | ruční zápis přijaté faktury: dopočet částky, zákaz duplicity |
 | `NovyVzhledFormularuTest` | 4 | formuláře se sekcemi (zákazník, událost, zakázka) a rychlá událost v kalendáři |
-| `UcetZamestnanceTest` | 6 | přihlašovací účet zaměstnance: založení, heslo, vypnutí, ochrana vlastního účtu |
+| `UcetZamestnanceTest` | 9 | přihlašovací účet zaměstnance: založení, heslo, vypnutí, ochrana vlastního účtu, zrušení účtu při vyřazení zaměstnance |
 | `CislovaniDokladuTest` | 7 | vlastní číslování zakázek, nabídek a faktur, výchozí čísla, přeskočení obsazeného čísla, rok a pořadí na zakázkovém listu, další nabídka s příponou |
 | `OpravyZProchazeniTest` | 9 | opravy z procházení aplikace: telefony, více fotek, práce více zaměstnanců, platby, tlačítka Zpět |
 | `TmavyRezimTest` | 2 | přepínač vzhledu v horní liště, tmavý režim i na přihlašovací stránce |
@@ -92,17 +93,19 @@ Každý test si vytvoří vlastní prázdnou databázi, takže výsledek nezávi
 | `OknoFiltrovatTest` | 4 | okno Filtrovat u zakázek, zařízení a kalendáře: zaškrtnuté volby, stavy s počty, štítky aktivních filtrů, řazení zakázek podle data přijetí a vydání; přepínání typu v Dokumentech bez „Zrušit filtr“ |
 | `UpravaNaMisteTest` | 4 | úprava zařízení a zákazníka přímo v detailu (jen s oprávněním), náhled fotky ze zakázky u zařízení, prohlížeč dokumentů v okně na pracovní ploše |
 | `OmezeniPokusuPrihlaseniTest` | 7 | omezení pokusů o přihlášení: hláška o zbývajících pokusech, blokace 5 a pak 10 minut i pro správné heslo, vynulování po přihlášení a po 24 hodinách, blokace v databázi přežije restart |
-| **Celkem** | **157** | |
+| `ChyboveStrankyTest` | 2 | vlastní chybové stránky 404 a 500 (500 funguje i bez databáze) |
+| `KalendarRozsahTest` | 4 | vícedenní vlastní události v kalendáři a jejich barva |
+| **Celkem** | **166** | |
 
 ### Výsledky
 
-Všech 157 testů prošlo v databázi SQLite, ve které se aplikace vyvíjí. Původních 117 testů (stav před doplněním testů pro moduly, bezpečnostní audit a zpevnění po něm) prošlo i v databázi PostgreSQL, nad kterou aplikace běží v Dockeru ve firmě. Aplikace k databázi přistupuje jen přes ORM Django, takže stejný kód funguje nad oběma systémy; spuštění nad PostgreSQL ověřuje rozdíly mezi nimi, např. v kontrole integritních omezení nebo v porovnávání textu.
+Všech 166 testů prošlo v databázi SQLite, ve které se aplikace vyvíjí, i v databázi PostgreSQL, nad kterou aplikace běží v Dockeru (29. 11. 2026). Aplikace k databázi přistupuje jen přes ORM Django, takže stejný kód funguje nad oběma systémy; spuštění nad PostgreSQL ověřuje rozdíly mezi nimi, např. v kontrole integritních omezení nebo v porovnávání textu.
 
 Testy nad PostgreSQL se spustí stejně jako vývoj proti PostgreSQL (viz výše), jen místo `runserver` příkazem `python manage.py test core`.
 
 ### Testy modulů
 
-Volitelné moduly ([BusinessManager-moduly](https://github.com/MajkyyQ/BusinessManager-moduly)) mají vlastní testy ve své složce. Modul Odesílání e-mailů má 16 testů, modul QR platba 10 testů (převod čísla účtu na IBAN, částka, řetězec QR Platby, QR kód v okně Vydat zákazníkovi, stránka pro zákazníka, oprávnění nastavení). Po zkopírování modulu do složky `moduly/` se spouští příkazem:
+Volitelné moduly ([BusinessManager-moduly](https://github.com/MajkyyQ/BusinessManager-moduly)) mají vlastní testy ve své složce. Modul Odesílání e-mailů má 18 testů, modul QR platba 10 testů (převod čísla účtu na IBAN, částka, řetězec QR Platby, QR kód v okně Vydat zákazníkovi, stránka pro zákazníka, oprávnění nastavení). Po zkopírování modulu do složky `moduly/` se spouští příkazem:
 
 ```bat
 python manage.py test moduly.email
