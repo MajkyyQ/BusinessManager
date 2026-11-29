@@ -40,7 +40,7 @@ Aplikace s databází pracuje výhradně prostřednictvím ORM frameworku Django
 
 ## Schéma databáze
 
-Databáze obsahuje 30 tabulek aplikace a 10 vazebních tabulek pro vazby M:N. Navíc aplikace využívá tabulku uživatelských účtů `auth_user` frameworku Django. Pro přehlednost je schéma rozděleno do tří diagramů: jádro databáze (zakázka a tabulky, které ji popisují), doklady s platbami, přijatými fakturami a kalendářem a nakonec uživatelé, oprávnění a samostatné tabulky nastavení. Značky na koncích spojnic udávají kardinalitu vazby (`||` právě jeden, `|o` nejvýše jeden, `o{` libovolně mnoho; `}o--o{` je vazba M:N).
+Databáze obsahuje 31 tabulek aplikace a 10 vazebních tabulek pro vazby M:N. Navíc aplikace využívá tabulku uživatelských účtů `auth_user` frameworku Django. Pro přehlednost je schéma rozděleno do tří diagramů: jádro databáze (zakázka a tabulky, které ji popisují), doklady s platbami, přijatými fakturami a kalendářem a nakonec uživatelé, oprávnění a samostatné tabulky nastavení. Značky na koncích spojnic udávají kardinalitu vazby (`||` právě jeden, `|o` nejvýše jeden, `o{` libovolně mnoho; `}o--o{` je vazba M:N).
 
 Všechny sloupce včetně datových typů a integritních omezení jsou v [referenčním přehledu tabulek](databaze-tabulky.md), který se generuje přímo z modelů. Diagramy se na GitHubu vykreslí automaticky (formát Mermaid).
 
@@ -114,6 +114,12 @@ erDiagram
         string format "excel, html"
         json mapovani
         bool vychozi
+    }
+    BlokacePrihlaseni {
+        string uzivatelske_jmeno
+        int neuspesne_pokusy
+        int pocet_blokaci
+        datetime blokovano_do
     }
 ```
 
@@ -358,6 +364,8 @@ Tabulka `core_kalendarudalost` uchovává události zobrazované v kalendáři.
 | `nazev`, `popis`                                              | text (200), dlouhý text    | název a popis události                                                                                                            |
 | `datum`                                                       | datum a čas                | kdy událost nastala nebo nastane                                                                                                  |
 | `typ`                                                         | text (30)                  | Přijetí zakázky, Vydání zařízení, Fakturováno, Zaplaceno, Přijatá faktura, Splatnost faktury, Zaplaceno dodavateli, Vlastní událost |
+| `datum_do`                                                    | datum a čas (nepovinné)    | konec vícedenní vlastní události, nesmí být dřív než `datum`                                                                      |
+| `barva`                                                       | text (7)                   | barva vlastní události, jedna z 8 povolených; nevybraná se přidělí náhodně                                                        |
 | `automaticka`                                                 | logická hodnota            | zda událost vytvořila aplikace sama                                                                                               |
 | `zakazka_id`, `faktura_id`, `platba_id`, `prijata_faktura_id` | FK (nepovinné)             | s čím událost souvisí                                                                                                             |
 | `vytvoril_id`                                                 | FK → auth_user | kdo událost vytvořil                                                                                                              |
@@ -383,6 +391,10 @@ Tabulky `core_role` a (`core_opravneni`) tvoří jednoduchý systém oprávněn�
 #### auth_user
 
 `auth_user` je tabulka uživatelských účtů frameworku Django (uživatelské jméno, šifrované heslo, jméno, příjmení, příznaky `is_staff` a `is_superuser`). Aplikace ji nevytváří, ale používá ji pro přihlašování a odkazuje na ni ze sloupců, které zaznamenávají autora záznamu.
+
+#### BlokacePrihlaseni
+
+Tabulka `core_blokaceprihlaseni` uchovává neúspěšné pokusy o přihlášení. Sloupce: `uzivatelske_jmeno` (unikátní, malými písmeny), `neuspesne_pokusy` (od poslední blokace), `pocet_blokaci`, `blokovano_do` a `posledni_pokus`. Nemá cizí klíč na `auth_user`, protože se hlídají i pokusy na neexistující jména. Blokace je v databázi, aby ji nezrušil restart aplikace (viz [Bezpečnost](12-bezpecnost.md)).
 
 ### Nastavení a šablony
 

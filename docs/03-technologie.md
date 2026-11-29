@@ -158,6 +158,7 @@ Aplikace je open source pod licencí **MIT** (soubor [LICENSE](../LICENSE)). Kdo
 | lxml                      | –         | zachování kreseb (tvarů) v Excelových šablonách, export faktury do ISDOC a ověření schématem |
 | LibreOffice               | –         | převod vyplněných šablon do PDF, převod `.xls` na `.xlsx`                                    |
 | pypdfium2, Pillow         | –         | miniatury šablon, ukládání fotografií a loga                                                 |
+| cryptography              | –         | šifrování hesla ke schránce v modulu Odesílání e-mailů                                       |
 | Gunicorn, WhiteNoise      | –         | provozní aplikační server a obsluha statických souborů                                       |
 | Docker, Docker Compose    | –         | zabalení a nasazení aplikace včetně databáze a LibreOffice                                   |
 | Git, GitHub               | –         | správa verzí zdrojového kódu                                                                 |

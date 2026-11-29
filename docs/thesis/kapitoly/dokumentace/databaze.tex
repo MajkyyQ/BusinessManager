@@ -18,7 +18,7 @@ Databáze je jediným místem, kde jsou uložena data aplikace. Soubory (fotogra
 
 \subsection{Schéma databáze}\label{sec:schema-databaze}
 
-Databáze obsahuje 30~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Navíc aplikace využívá tabulku uživatelských účtů \path{auth_user} frameworku Django. Schéma je rozděleno do tří obrázků: jádro databáze se zakázkou (obrázek~\ref{fig:db-zakazka}), zakázka a~důležité doklady, platby a~kalendář (obrázek~\ref{fig:db-doklady}) a~uživatelé, oprávnění a~nastavení (obrázek~\ref{fig:db-ostatni}). Popisky na spojnicích udávají kardinalitu vazby.
+Databáze obsahuje 31~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Navíc aplikace využívá tabulku uživatelských účtů \path{auth_user} frameworku Django. Schéma je rozděleno do tří obrázků: jádro databáze se zakázkou (obrázek~\ref{fig:db-zakazka}), zakázka a~důležité doklady, platby a~kalendář (obrázek~\ref{fig:db-doklady}) a~uživatelé, oprávnění a~nastavení (obrázek~\ref{fig:db-ostatni}). Popisky na spojnicích udávají kardinalitu vazby.
 
 \begin{figure}[htbp]
 \centering
@@ -112,7 +112,8 @@ Databáze obsahuje 30~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Na
   \node[bm tabulka] (dph) at (3.8,-4.2) {SazbaDPH};
   \node[bm tabulka] (sab) at (7.6,-4.2) {SablonaDokumentu};
   \node[bm tabulka] (cis) at (3.8,-5.4) {CiselnaRada};
-  \node[font=\footnotesize\sffamily, align=left, text width=4.6cm, anchor=west] at (9.4,-4.2) {tabulky nastavení bez vazeb na evidenci zakázek};
+  \node[bm tabulka] (blok) at (0,-5.4) {BlokacePrihlaseni};
+  \node[font=\footnotesize\sffamily, align=left, text width=4.6cm, anchor=west] at (9.4,-4.2) {tabulky nastavení a~blokace přihlášení bez vazeb na evidenci zakázek};
 
   \draw (user) -- node[bm vazba] {1:1} (zam);
   \draw[densely dashed] (zam) -- node[bm vazba] {M:N} (role);

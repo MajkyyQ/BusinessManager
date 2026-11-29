@@ -7,6 +7,7 @@ BusinessManager/
 |-- README.md                 rychlá instalace, přehled, licence
 |-- INSTALACE.md              podrobný návod k instalaci, záloze a obnově
 |-- LICENSE                   licence MIT
+|-- SECURITY.md               nahlášení zranitelnosti
 |-- docs/                     tato dokumentace
 |-- instalace.bat, .ps1       instalace ve Windows dvojklikem
 |-- aktualizace.bat, .ps1     aktualizace na novou verzi z GitHubu dvojklikem
@@ -29,6 +30,8 @@ BusinessManager/
     |-- pruvodce.py           průvodce prvním spuštěním
     |-- prvni_nastaveni.py    co má administrátor nastavit po prvním spuštění
     |-- prava.py              role a oprávnění, kontrola na serveru
+    |-- prihlaseni.py         omezení pokusů o přihlášení
+    |-- moduly.py             načtení a registrace volitelných modulů
     |-- soubory.py            povolené přípony a bezpečné odesílání nahraných souborů
     |-- historie.py           čitelné hodnoty v historii změn
     |-- cislovani.py          číselné řady dokladů
@@ -50,7 +53,7 @@ BusinessManager/
     |   |-- isdoc.py          export a import faktur ISDOC (XML)
     |   |-- schemata/         schéma XSD formátu ISDOC 6.0.2
     |   `-- vzory/            vestavěné Excelové šablony
-    `-- templates/
+    `-- templates/            404.html a 500.html: vlastní chybové stránky
         |-- core/             HTML šablony obrazovek
         |   `-- sablony/      obrazovky správy šablon a editor
         |-- registration/     přihlašovací stránka
@@ -74,10 +77,12 @@ Složka `config/` obsahuje nastavení celého projektu. Soubor `settings.py` na�
 - `prvni_nastaveni.py` – kroky, které má administrátor po prvním spuštění nastavit (firma, role, zaměstnanci, typy úkonů a volitelné), včetně poznání, které jsou hotové; zobrazují se v Nastavení a jako upozornění na pracovní ploše.
 - `prava.py` – oprávnění a výchozí role, funkce `potrebna_prava` (které oprávnění potřebuje která stránka), middleware `PravaMiddleware` (včetně oprávnění k souborům podle složky, `MEDIA_PRAVA`) a filtr `smi` pro skrývání tlačítek.
 - `soubory.py` – povolené přípony nahrávaných souborů a pohled `media`, který posílá nahrané soubory s bezpečnostními hlavičkami (viz [Bezpečnost](12-bezpecnost.md)).
+- `prihlaseni.py` – omezení pokusů o přihlášení: po 3 špatných heslech blokace na 5 minut, po dalších 3 na 10 minut (tabulka `BlokacePrihlaseni`).
+- `moduly.py` – nalezení modulů ve složce `moduly/` a jejich registrace do rozhraní aplikace (viz [Volitelné moduly](11-moduly.md)).
 - `historie.py` – převod hodnot v historii změn na čitelný text (jména místo čísel záznamů, česká data, ano/ne) a české názvy polí.
 - `cislovani.py` – číselné řady: převod vzoru čísla (např. `ZL260001`) na formát se značkami, výpočet dalšího volného čísla a rozložení hotového čísla na rok a pořadí.
 - `navigace.py` – middleware, který si pamatuje navštívené stránky, aby tlačítka Zpět a Zrušit vedla tam, odkud uživatel přišel.
-- `tests.py` – automatické testy (117 testů, viz [Testování](09-vyvoj-a-testovani.md)).
+- `tests.py` – automatické testy (166 testů, viz [Testování](09-vyvoj-a-testovani.md)).
 - `admin.py` – automaticky zaregistruje všechny modely do administračního rozhraní.
 - `migrations/` – obsahuje migrace, které postupně vytvářejí a upravují databázové schéma (například počáteční schéma, automatické číslování nabídek a faktur, délky polí a validace, šablony dokumentů, přijaté faktury, integritní omezení, číselné řady, vlastní události, platby vystavených faktur, telefon s předvolbou, oprávnění a výchozí role, barva stavu zakázky a skrytí upozornění prvního nastavení).
 - `templatetags/` – vlastní značky a filtry šablon (`bm.py`): oprávnění (`smi`), barvy stavů (`barvy_stavu`), čitelná historie (`zmena`, `pole_nazev`).

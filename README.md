@@ -59,6 +59,7 @@ Obnova přepíše současná data, databáze se musí nejdřív vyprázdnit (pos
 ## B) Vývoj ve VS Code bez Dockeru (SQLite)
     python -m venv .venv ; .venv\Scripts\activate ; pip install -r requirements.txt
     python manage.py migrate ; python manage.py runserver 8080      (účet a firmu založí průvodce v prohlížeči)
+Volitelné moduly s vlastním `requirements.txt` (QR platba) ještě: `pip install -r moduly/qr_platba/requirements.txt` (v Dockeru samo).
 Vývoj proti Postgresu v Dockeru: `docker compose up -d db`, v compose dočasně přidat `ports: ["5432:5432"]`
 a spustit runserver s DB_ENGINE=postgres DB_HOST=localhost DB_NAME/USER/PASSWORD z .env.
 

@@ -30,7 +30,7 @@ Postup pro aplikaci nainstalovanou podle [INSTALACE.md](../INSTALACE.md) ve slo�
    Při startu se modul načte a jeho tabulky se v databázi vytvoří samy (migrace). Tabulek aplikace ani jiných modulů se to nedotkne.
 5. V aplikaci otevřete **Nastavení → Moduly**. Modul je v seznamu s verzí a odkazy na své nastavení. Co dál nastavit, popisuje `README.md` ve složce modulu.
 
-Při vývoji bez Dockeru stačí složku zkopírovat do `moduly/` a spustit `python manage.py migrate` a `python manage.py runserver`.
+Při vývoji bez Dockeru se složka zkopíruje do `moduly/` a spustí se `python manage.py migrate` a `python manage.py runserver`. Má-li modul vlastní `requirements.txt`, je před tím potřeba doinstalovat jeho knihovny, např. pro QR platbu (knihovna `segno`): `pip install -r moduly/qr_platba/requirements.txt`. V Dockeru se nainstalují samy.
 
 ## Aktualizace modulu
 
