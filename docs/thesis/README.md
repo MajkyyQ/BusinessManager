@@ -24,4 +24,8 @@ Potřeba je TeX Live nebo MiKTeX s `latexmk` a `biber`:
 
     latexmk -pdf ki-thesis.tex
 
+Před sestavením lze doplnit nezlomitelné mezery za jednopísmenné předložky a spojky (v, s, k, z, o, u, a, i) skriptem:
+
+    python vlna.py $(find kapitoly prilohy -name '*.tex')
+
 Pomocné soubory LaTeXu (`.aux`, `.log`, `.bbl`, …) se do repozitáře neukládají (viz `.gitignore`).

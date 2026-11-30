@@ -8,7 +8,7 @@
 Systém šablon určuje, jak se data uložená v~databázi promění ve výsledný dokument: zakázkový list, cenovou nabídku nebo fakturu. Hlavním požadavkem firmy bylo zachovat vzhled dosavadních Excelových formulářů a~umožnit jejich pozdější úpravy bez zásahu do zdrojového kódu. Systém proto stojí na třech principech:
 
 \begin{enumerate}
-\item \textbf{Oddělení dat a vzhledu.} Šablona obsahuje pouze vzhled dokumentu a~informaci o~tom, kam se vkládají jednotlivé údaje. Data dokumentu se vždy sestavují z~databáze. Šablona nikdy data nemění a~stejná data lze zobrazit v~libovolné šabloně.
+\item \textbf{Oddělení dat a~vzhledu.} Šablona obsahuje pouze vzhled dokumentu a~informaci o~tom, kam se vkládají jednotlivé údaje. Data dokumentu se vždy sestavují z~databáze. Šablona nikdy data nemění a~stejná data lze zobrazit v~libovolné šabloně.
 \item \textbf{Šablonou je běžný soubor aplikace Excel.} Firma může vzít svůj stávající formulář, vložit do něj značky a~nahrát ho do aplikace. Formátování, sloučené buňky, vzorce, obrázky i~tvary zůstanou zachovány.
 \item \textbf{Rozšiřitelnost.} Typy dokumentů a~formáty šablon jsou v~kódu samostatné třídy, takže nový typ dokumentu nebo nový formát lze přidat bez změny ostatních částí.
 \end{enumerate}
@@ -34,10 +34,10 @@ Průběh od nahrání šablony po vytvoření PDF ukazuje obrázek~\ref{fig:sabl
   \draw[bm sipka] (vypln) -- (pdf);
   \draw[bm sipka] (sablona) -- node[pos=0.45, right=1mm, align=left] {soubor a~mapování} (vypln);
 \end{tikzpicture}
-\caption{Příprava šablony a tvorba dokumentu}\label{fig:sablony}
+\caption{Příprava šablony a~tvorba dokumentu (zdroj: vlastní)}\label{fig:sablony}
 \end{figure}
 
-\subsection{Typy dokumentů a data dokumentu}
+\subsection{Typy dokumentů a~data dokumentu}
 
 Pro každý typ dokumentu (zakázkový list, nabídka, faktura) definuje modul \path{core/sablony/typy.py} katalog asi osmdesáti polí, která lze do šablony vložit. Pole mají klíč ve tvaru \texttt{skupina.nazev} (například \texttt{zakaznik.ico}), druh hodnoty (text, číslo, peníze, datum, obrázek), podle kterého se hodnota formátuje, a~synonyma, podle kterých je lze najít v~šabloně bez značek. Kromě jednoduchých polí existují tři seznamy opakujících se řádků: položky dokladu, materiál a~práce. Metoda \texttt{data()} typu dokumentu sestaví z~objektu v~databázi data, která mají vždy stejný tvar, nezávislý na typu dokumentu i~na formátu šablony (výpis~\ref{lst:data}).
 
@@ -53,7 +53,7 @@ Pro každý typ dokumentu (zakázkový list, nabídka, faktura) definuje modul \
  "prace":    [{"prace.popis": "Petr Svoboda: Diagnostika", ...}, ...]}
 \end{lstlisting}
 
-\subsection{Značky a rozpoznání šablony}
+\subsection{Značky a~rozpoznání šablony}
 
 Místo pro údaj se v~šabloně označí \emph{značkou} ve tvaru \texttt{\{\{skupina.pole\}\}}, například \texttt{\{\{zakaznik.nazev\}\}}. Značka může tvořit celý obsah buňky, nebo být součástí textu, například \texttt{Faktura č. \{\{dokument.cislo\}\}}. Řádek se značkou některého seznamu (\texttt{\{\{polozka.\ldots\}\}}) je vzorovým řádkem tabulky, který se zopakuje pro každou položku. Při nahrání šablony ji aplikace analyzuje, značky uloží jako \emph{mapování} ve formátu \zk{JSON} a~upozorní na neznámé značky, typicky překlepy. Pokud šablona značky neobsahuje, pokusí se aplikace najít místa pro údaje podle popisků formuláře (například \enquote{IČO:} nebo hlavičky tabulky \enquote{Popis}, \enquote{Množství}, \enquote{Celkem}). Výsledek je jen návrh, který uživatel může opravit ve webovém editoru šablon. Ten zobrazí list šablony jako mřížku buněk a~pole do ní uživatel přetahuje myší, takže k~úpravě šablony nepotřebuje Excel.
 
@@ -75,8 +75,8 @@ Vyplněný sešit převede do PDF LibreOffice spuštěný bez grafického rozhra
 
 \begin{longtable}{p{0.40\textwidth}p{0.52\textwidth}}
 \caption{Přiřazení údajů faktury k~prvkům formátu ISDOC}\label{tab:isdoc}\\
-\hline \textbf{Prvek \zk{ISDOC}} & \textbf{Zdroj v aplikaci} \\ \hline\endfirsthead
-\hline \textbf{Prvek \zk{ISDOC}} & \textbf{Zdroj v aplikaci} \\ \hline\endhead
+\hline \textbf{Prvek \zk{ISDOC}} & \textbf{Zdroj v~aplikaci} \\ \hline\endfirsthead
+\hline \textbf{Prvek \zk{ISDOC}} & \textbf{Zdroj v~aplikaci} \\ \hline\endhead
 \texttt{ID}, \texttt{UUID} & \texttt{dokument.cislo}; \zk{UUID} odvozené z~identifikace faktury \\
 \texttt{IssueDate}, \texttt{TaxPointDate} & \texttt{dokument.datum\_vystaveni}, \texttt{dokument.duzp} \\
 \texttt{AccountingSupplierParty} & údaje firmy z~nastavení (\texttt{firma.*}) \\

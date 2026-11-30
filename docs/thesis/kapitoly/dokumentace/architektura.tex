@@ -40,7 +40,7 @@ BusinessManager je webová aplikace s~architekturou \emph{klient--server}. Klien
   \draw[bm obousmerna] (lo) -- node[right, font=\footnotesize, align=left] {PDF\\cache} (media);
   \draw[bm obousmerna] (orm.south east) -- node[pos=0.55, below left, font=\footnotesize] {soubory} (media.north west);
 \end{tikzpicture}
-\caption{Architektura aplikace BusinessManager}\label{fig:architektura}
+\caption{Architektura aplikace BusinessManager (zdroj: vlastní)}\label{fig:architektura}
 \end{figure}
 
 \paragraph{Frontend} tvoří \zk{HTML} stránky, které server generuje ze šablon Django. Nejde o~samostatnou klientskou aplikaci (\emph{single-page application}), ale o~klasickou serverově vykreslovanou aplikaci: každé kliknutí nebo odeslání formuláře je běžný požadavek \zk{HTTP}. Tento přístup je jednoduchý, spolehlivý a~celá logika zůstává na jednom místě.
@@ -73,5 +73,5 @@ BusinessManager je webová aplikace s~architekturou \emph{klient--server}. Klien
   \draw[bm sipka, dashed] (env) -- node[right, font=\footnotesize] {konfigurace} (dbk);
   \draw[bm sipka, dashed] (env.south west) -- (web.north east);
 \end{tikzpicture}
-\caption{Nasazení aplikace pomocí Docker Compose}\label{fig:docker}
+\caption{Nasazení aplikace pomocí Docker Compose (zdroj: vlastní)}\label{fig:docker}
 \end{figure}

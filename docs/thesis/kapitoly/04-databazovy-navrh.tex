@@ -6,13 +6,13 @@
 % ============================================================
 \chapter{Principy databázového návrhu}\label{kap:principy-db}
 
-Učebnice \emph{Database System Concepts} autorů Silberschatze, Kortha a~Sudarshana \cite{Silberschatz2020} patří ke standardním vysokoškolským učebnicím databázových systémů a~popisuje celý postup návrhu: od konceptuálního modelu přes převod na relační schéma až po normalizaci a~integritní omezení. Tato kapitola shrnuje principy z~této knihy, o~které se opírá návrh databáze. Jak se jednotlivé principy uplatnily v~databázi aplikace a~kde se od nich návrh záměrně odchyluje, popisuje oddíl~\ref{sec:db-soulad} v~praktické části.
+Učebnice \emph{Database System Concepts} autorů Silberschatze, Kortha a~Sudarshana \cite{Silberschatz2020} patří ke standardním vysokoškolským učebnicím databázových systémů a~popisuje celý postup návrhu: od konceptuálního modelu přes převod na relační schéma až po normalizaci a~integritní omezení. Z~principů popsaných v~této knize vychází návrh databáze a~následující oddíly je shrnují. Jak se jednotlivé principy uplatnily v~databázi aplikace a~kde se od nich návrh záměrně odchyluje, popisuje oddíl~\ref{sec:db-soulad} v~praktické části.
 
 \section{Relační model a~klíče}\label{sec:principy-klice}
 
 Relační databáze ukládá data v~relacích (tabulkách), jejichž řádky musí být navzájem rozlišitelné podle hodnot atributů. Množina atributů, která jednoznačně určuje řádek, se nazývá \emph{nadklíč}; nadklíč, z~něhož nelze žádný atribut odebrat, je \emph{kandidátní klíč}. Jeden z~kandidátních klíčů vybere návrhář jako \emph{primární klíč} \cite[s.~43--44]{Silberschatz2020}. Kniha zdůrazňuje, že primární klíč se má volit tak, aby se jeho hodnota nikdy nebo jen velmi výjimečně neměnila. Jako nevhodné kandidáty uvádí jméno osoby, které není jedinečné, a~adresu, která se mění \cite[s.~44--45]{Silberschatz2020}.
 
-Kniha dále uvádí, že pro identifikátory, které nenesou žádnou informaci z~reálného světa, se běžně používá umělý klíč, jehož hodnoty generuje sám databázový systém (v~PostgreSQL typ \texttt{serial}) \cite[s.~160--161]{Silberschatz2020}. \emph{Cizí klíč} je atribut, jehož hodnota musí odpovídat primárnímu klíči řádku v~jiné relaci \cite[s.~45]{Silberschatz2020}.
+Kniha dále uvádí, že pro identifikátory, které nenesou žádnou informaci z~reálného světa, se běžně používá umělý klíč, jehož hodnoty generuje sám databázový systém (v~PostgreSQL \cite{doc-postgresql} typ \texttt{serial}) \cite[s.~160--161]{Silberschatz2020}. \emph{Cizí klíč} je atribut, jehož hodnota musí odpovídat primárnímu klíči řádku v~jiné relaci \cite[s.~45]{Silberschatz2020}.
 
 \section{Konceptuální návrh pomocí E-R modelu}\label{sec:principy-er}
 
@@ -113,7 +113,7 @@ Kniha uvádí, že indexy nejsou nutné pro správnost dat, ale jsou důležité
 
 \section{Objektově-relační mapování}\label{sec:principy-orm}
 
-\zk{ORM} automaticky převádí objekty programovacího jazyka na řádky relací a~zpět \cite[s.~431]{Silberschatz2020}. Kniha jako příklad takového nástroje přímo popisuje \zk{ORM} frameworku Django. Tabulky se definují třídami (modely), vztah M:N atributem \texttt{ManyToManyField} a~nástroj \texttt{migrate} z~modelů vytvoří nebo upraví databázové schéma \cite[s.~433--434]{Silberschatz2020}. Kniha tuto vrstvu popisuje jako místo, kde se zajišťuje dodržování obchodních pravidel \cite[s.~431]{Silberschatz2020}. Kniha dále doporučuje vést \emph{auditní záznam} (audit trail): u~každého vložení, změny a~smazání se uloží, kdo změnu provedl a~kdy \cite[s.~445]{Silberschatz2020}.
+\zk{ORM} automaticky převádí objekty programovacího jazyka na řádky relací a~zpět \cite[s.~431]{Silberschatz2020}. Kniha jako příklad takového nástroje přímo popisuje \zk{ORM} frameworku Django \cite{doc-django}. Tabulky se definují třídami (modely), vztah M:N atributem \texttt{ManyToManyField} a~nástroj \texttt{migrate} z~modelů vytvoří nebo upraví databázové schéma \cite[s.~433--434]{Silberschatz2020}. Kniha tuto vrstvu popisuje jako místo, kde se zajišťuje dodržování obchodních pravidel \cite[s.~431]{Silberschatz2020}. Kniha dále doporučuje vést \emph{auditní záznam} (audit trail): u~každého vložení, změny a~smazání se uloží, kdo změnu provedl a~kdy \cite[s.~445]{Silberschatz2020}.
 
 \section{Ochrana dat před útokem SQL injection}\label{sec:principy-sql-injection}
 
