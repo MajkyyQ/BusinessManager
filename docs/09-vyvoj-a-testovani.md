@@ -51,13 +51,13 @@ Testy jsou v souboru `core/tests.py` a spouští se příkazem:
 python manage.py test core
 ```
 
-Každý test si vytvoří vlastní prázdnou databázi, takže výsledek nezávisí na datech v aplikaci. Testy pokrývají části, ve kterých by chyba měla největší následky: správnost dokladů, integritu dat, oprávnění a bezpečnost. Spouští se po každé změně jako regresní testy.
+Každý test si vytvoří vlastní prázdnou databázi, takže výsledek nezávisí na datech v aplikaci. Testy pokrývají části, ve kterých by chyba měla největší následky: správnost dokladů, integritu dat, oprávnění a bezpečnost. Spouštějí se ručně po každé změně, před jejím začleněním do hlavní větve, jako regresní testy. Samy se nespouštějí (ani při startu aplikace, ani na GitHubu).
 
 | Třída testů | Počet | Co ověřuje |
 |:--|--:|:--|
 | `RozdeleniAdresyTest` | 4 | rozdělení adresy na ulici, číslo, PSČ a město a rozpoznání čísla účtu pro export ISDOC |
 | `ExportISDOCTest` | 4 | export faktury do ISDOC: platnost podle oficiálního schématu, správné částky, stabilní UUID, stažení přes adresu |
-| `PrijateFakturyTest` | 3 | import přijaté faktury z ISDOC/ISDOCX, zápis do kalendáře, označení zaplacení, chybný soubor |
+| `PrijateFakturyTest` | 4 | import přijaté faktury z ISDOC/ISDOCX, zápis do kalendáře, označení zaplacení, chybný soubor, archiv ISDOCX příliš velký po rozbalení (ZIP bomba) nebo s příliš mnoha soubory |
 | `IntegritniOmezeniTest` | 4 | integritní omezení databáze (jméno nebo firma, unikátní kontakt, povolené hodnoty výčtů) a jejich hlášení ve formuláři |
 | `UdalostiKalendareTest` | 2 | automatické události kalendáře a jejich posun při změně zakázky nebo faktury |
 | `HlavniAkceZakazkyTest` | 1 | zvýraznění doporučeného dalšího kroku na stránce zakázky podle jejího stavu |
@@ -95,11 +95,13 @@ Každý test si vytvoří vlastní prázdnou databázi, takže výsledek nezávi
 | `OmezeniPokusuPrihlaseniTest` | 7 | omezení pokusů o přihlášení: hláška o zbývajících pokusech, blokace 5 a pak 10 minut i pro správné heslo, vynulování po přihlášení a po 24 hodinách, blokace v databázi přežije restart |
 | `ChyboveStrankyTest` | 2 | vlastní chybové stránky 404 a 500 (500 funguje i bez databáze) |
 | `KalendarRozsahTest` | 4 | vícedenní vlastní události v kalendáři a jejich barva |
-| **Celkem** | **166** | |
+| `ZaokrouhleniCastekTest` | 2 | částky se zaokrouhlují na haléře polovinou nahoru (3,025 → 3,03), položka faktury i export ISDOC dávají stejnou částku |
+| `PravidlaHeslaTest` | 3 | heslo musí mít aspoň 8 znaků, velké písmeno, číslici a speciální znak; slabé heslo neprojde v průvodci ani ve formuláři zaměstnance |
+| **Celkem** | **172** | |
 
 ### Výsledky
 
-Všech 166 testů prošlo v databázi SQLite, ve které se aplikace vyvíjí, i v databázi PostgreSQL, nad kterou aplikace běží v Dockeru (29. 11. 2026). Aplikace k databázi přistupuje jen přes ORM Django, takže stejný kód funguje nad oběma systémy; spuštění nad PostgreSQL ověřuje rozdíly mezi nimi, např. v kontrole integritních omezení nebo v porovnávání textu.
+Všech 172 testů prošlo v databázi SQLite, ve které se aplikace vyvíjí, i v databázi PostgreSQL, nad kterou aplikace běží v Dockeru (30. 11. 2026, každé spuštění zhruba jedna minuta). Aplikace k databázi přistupuje jen přes ORM Django, takže stejný kód funguje nad oběma systémy; spuštění nad PostgreSQL ověřuje rozdíly mezi nimi, např. v kontrole integritních omezení nebo v porovnávání textu.
 
 Testy nad PostgreSQL se spustí stejně jako vývoj proti PostgreSQL (viz výše), jen místo `runserver` příkazem `python manage.py test core`.
 

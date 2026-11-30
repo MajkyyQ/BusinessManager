@@ -94,31 +94,33 @@ Na základě konzultací s~vedením firmy a~vlastních zkušeností s~administra
 
 Sommerville dělí požadavky na \emph{funkční}, které popisují, jaké služby má systém poskytovat a~jak má reagovat na vstupy, a~\emph{nefunkční}, které omezují služby systému, například z~hlediska času, procesu vývoje nebo norem, a~obvykle se týkají systému jako celku \cite[s.~105]{Sommerville2016}.
 
+Požadavky jsou pro pozdější odkazy očíslovány: funkční FP1 až FP9 a~nefunkční NP1 až NP7. V~závorce je uveden oddíl, který popisuje jejich splnění, a~přehled splnění všech požadavků včetně automatických testů, které je ověřují, je v~oddílu~\ref{sec:splneni-pozadavku}.
+
 \subsection{Funkční požadavky}
 
 Systém musí umožnit:
 \begin{enumerate}
-\item evidovat zákazníky (osoby i~firmy), jejich kontaktní osoby a~zařízení,
-\item založit zakázku k~zákazníkovi a~jednomu či více zařízením a~vytisknout zakázkový list,
-\item průběžně k~zakázce zapisovat provedené práce, použitý materiál, fotografie a~přílohy,
-\item sledovat stav zakázky od přijetí po vydání zařízení,
-\item vytvořit z~údajů zakázky cenovou nabídku a~fakturu bez opětovného přepisování,
-\item tisknout doklady podle šablon firmy a~ukládat je do PDF,
-\item evidovat platby faktur,
-\item vyhledat zakázku, zákazníka nebo zařízení a~zobrazit historii oprav,
-\item zaznamenávat, kdo a~kdy změnil údaje.
+\item[FP1] evidovat zákazníky (osoby i~firmy), jejich kontaktní osoby a~zařízení (oddíl~\ref{sec:funkce-aplikace}),
+\item[FP2] založit zakázku k~zákazníkovi a~jednomu či více zařízením a~vytisknout zakázkový list (oddíl~\ref{sec:prijeti-zakazky}),
+\item[FP3] průběžně k~zakázce zapisovat provedené práce, použitý materiál, fotografie a~přílohy (oddíl~\ref{sec:prace-material}),
+\item[FP4] sledovat stav zakázky od přijetí po vydání zařízení (oddíl~\ref{sec:stav-zakazky}),
+\item[FP5] vytvořit z~údajů zakázky cenovou nabídku a~fakturu bez opětovného přepisování (oddíl~\ref{sec:tok-dat}),
+\item[FP6] tisknout doklady podle šablon firmy a~ukládat je do PDF (oddíl~\ref{sec:sablony}),
+\item[FP7] evidovat platby faktur (oddíl~\ref{sec:nabidka-faktura}),
+\item[FP8] vyhledat zakázku, zákazníka nebo zařízení a~zobrazit historii oprav (oddíl~\ref{sec:funkce-aplikace}),
+\item[FP9] zaznamenávat, kdo a~kdy změnil údaje (oddíl~\ref{sec:db-soulad}).
 \end{enumerate}
 
 \subsection{Nefunkční požadavky}
 
 \begin{itemize}
-\item \textbf{Jednoduchost.} Aplikaci musí zvládnout i~zaměstnanec bez zkušeností s~prací na počítači. Obsahuje jen funkce, které firma potřebuje.
-\item \textbf{Jednotné ovládání.} Tabulky, formuláře a~tlačítka vypadají a~fungují všude stejně.
-\item \textbf{Oddělení správy.} Nastavení systému vidí jen administrátor, běžný zaměstnanec vidí jen to, co potřebuje k~práci.
-\item \textbf{Provoz ve firmě.} Aplikace běží na firemním počítači nebo serveru a~používá se ve webovém prohlížeči v~místní síti. Připojení k~internetu není nutné.
-\item \textbf{Bez licenčních poplatků.} Aplikace i~všechny použité komponenty jsou open-source.
-\item \textbf{Rozšiřitelnost.} Aplikace má jádro pro evidenci zakázek a~doklady a~umožňuje doplnit další moduly.
-\item \textbf{Správnost dat.} Databáze nedovolí uložit neúplné nebo nesmyslné údaje a~odolá běžným útokům.
+\item[NP1] \textbf{Jednoduchost.} Aplikaci musí zvládnout i~zaměstnanec bez zkušeností s~prací na počítači. Obsahuje jen funkce, které firma potřebuje (oddíl~\ref{sec:ui-soulad}).
+\item[NP2] \textbf{Jednotné ovládání.} Tabulky, formuláře a~tlačítka vypadají a~fungují všude stejně (oddíl~\ref{sec:ui-soulad}).
+\item[NP3] \textbf{Oddělení správy.} Nastavení systému vidí jen administrátor, běžný zaměstnanec vidí jen to, co potřebuje k~práci (oddíl~\ref{sec:architektura}).
+\item[NP4] \textbf{Provoz ve firmě.} Aplikace běží na firemním počítači nebo serveru a~používá se ve webovém prohlížeči v~místní síti. Připojení k~internetu není nutné (oddíl~\ref{sec:nasazeni}).
+\item[NP5] \textbf{Bez licenčních poplatků.} Aplikace i~všechny použité komponenty jsou open-source (oddíl~\ref{sec:open-source}).
+\item[NP6] \textbf{Rozšiřitelnost.} Aplikace má jádro pro evidenci zakázek a~doklady a~umožňuje doplnit další moduly (oddíl~\ref{sec:rozvoj}).
+\item[NP7] \textbf{Správnost dat.} Databáze nedovolí uložit neúplné nebo nesmyslné údaje a~odolá běžným útokům (oddíl~\ref{sec:db-soulad}).
 \end{itemize}
 
 \subsection{Uživatelské role}

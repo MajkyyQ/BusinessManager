@@ -31,6 +31,8 @@ BusinessManager/
     |-- prvni_nastaveni.py    co má administrátor nastavit po prvním spuštění
     |-- prava.py              role a oprávnění, kontrola na serveru
     |-- prihlaseni.py         omezení pokusů o přihlášení
+    |-- hesla.py              pravidla pro heslo k účtu
+    |-- castky.py             zaokrouhlení částek na haléře
     |-- moduly.py             načtení a registrace volitelných modulů
     |-- soubory.py            povolené přípony a bezpečné odesílání nahraných souborů
     |-- historie.py           čitelné hodnoty v historii změn
@@ -77,12 +79,14 @@ Složka `config/` obsahuje nastavení celého projektu. Soubor `settings.py` na�
 - `prvni_nastaveni.py` – kroky, které má administrátor po prvním spuštění nastavit (firma, role, zaměstnanci, typy úkonů a volitelné), včetně poznání, které jsou hotové; zobrazují se v Nastavení a jako upozornění na pracovní ploše.
 - `prava.py` – oprávnění a výchozí role, funkce `potrebna_prava` (které oprávnění potřebuje která stránka), middleware `PravaMiddleware` (včetně oprávnění k souborům podle složky, `MEDIA_PRAVA`) a filtr `smi` pro skrývání tlačítek.
 - `soubory.py` – povolené přípony nahrávaných souborů a pohled `media`, který posílá nahrané soubory s bezpečnostními hlavičkami (viz [Bezpečnost](12-bezpecnost.md)).
+- `hesla.py` – pravidla pro heslo k účtu (aspoň 8 znaků, velké písmeno, číslice, speciální znak).
+- `castky.py` – zaokrouhlení peněžních částek na haléře polovinou nahoru, stejně v aplikaci i v exportu ISDOC.
 - `prihlaseni.py` – omezení pokusů o přihlášení: po 3 špatných heslech blokace na 5 minut, po dalších 3 na 10 minut (tabulka `BlokacePrihlaseni`).
 - `moduly.py` – nalezení modulů ve složce `moduly/` a jejich registrace do rozhraní aplikace (viz [Volitelné moduly](11-moduly.md)).
 - `historie.py` – převod hodnot v historii změn na čitelný text (jména místo čísel záznamů, česká data, ano/ne) a české názvy polí.
 - `cislovani.py` – číselné řady: převod vzoru čísla (např. `ZL260001`) na formát se značkami, výpočet dalšího volného čísla a rozložení hotového čísla na rok a pořadí.
 - `navigace.py` – middleware, který si pamatuje navštívené stránky, aby tlačítka Zpět a Zrušit vedla tam, odkud uživatel přišel.
-- `tests.py` – automatické testy (166 testů, viz [Testování](09-vyvoj-a-testovani.md)).
+- `tests.py` – automatické testy (172 testů, viz [Testování](09-vyvoj-a-testovani.md)).
 - `admin.py` – automaticky zaregistruje všechny modely do administračního rozhraní.
 - `migrations/` – obsahuje migrace, které postupně vytvářejí a upravují databázové schéma (například počáteční schéma, automatické číslování nabídek a faktur, délky polí a validace, šablony dokumentů, přijaté faktury, integritní omezení, číselné řady, vlastní události, platby vystavených faktur, telefon s předvolbou, oprávnění a výchozí role, barva stavu zakázky a skrytí upozornění prvního nastavení).
 - `templatetags/` – vlastní značky a filtry šablon (`bm.py`): oprávnění (`smi`), barvy stavů (`barvy_stavu`), čitelná historie (`zmena`, `pole_nazev`).

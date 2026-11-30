@@ -2,3 +2,7 @@
 *.sh text eol=lf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+
+# Text bakalářské práce (PDF a LaTeX) se nedává do ZIPu „Code → Download ZIP“ na GitHubu ani do `git archive`.
+# V repozitáři zůstává, jen ho uživatel aplikace nestahuje spolu s instalací.
+docs/thesis export-ignore
