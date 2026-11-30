@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from django.utils import timezone
+from ..castky import zaokrouhli, s_dph
 
 
 @dataclass(frozen=True)
@@ -147,15 +148,15 @@ def _seznamy(zk):
     if not zk: return [], []
     mat, pr = [], []
     for i, m in enumerate(zk.pouzitymaterial_set.select_related("material"), 1):
-        mn = Decimal(m.mnozstvi or 0); c = Decimal(m.jednotkova_cena or 0); dph = Decimal(m.sazba_dph or 0); bez = round(mn * c, 2)
+        mn = Decimal(m.mnozstvi or 0); c = Decimal(m.jednotkova_cena or 0); dph = Decimal(m.sazba_dph or 0); bez = zaokrouhli(mn * c)
         mat.append({"material.poradi": i, "material.nazev": m.material.nazev, "material.mnozstvi": mn, "material.jednotka": m.material.jednotka or "ks",
                     "material.jednotkova_cena": c, "material.sazba_dph": dph, "material.cena_bez_dph": bez,
-                    "material.cena_s_dph": round(bez * (1 + dph / 100), 2), "material.poznamka": m.poznamka})
+                    "material.cena_s_dph": s_dph(bez, dph), "material.poznamka": m.poznamka})
     for i, u in enumerate(zk.provedenyukon_set.select_related("typ_ukonu").prefetch_related("zamestnanci"), 1):
         bez = Decimal(u.cena or 0); dph = Decimal(u.sazba_dph or 0); lide = ", ".join(str(e) for e in u.zamestnanci.all())
         nazev = u.typ_ukonu.nazev  # interní poznámka k úkonu se do názvu nepropisuje (je jen v poli prace.poznamka)
         pr.append({"prace.poradi": i, "prace.nazev": nazev, "prace.pracovnici": lide, "prace.popis": f"{lide}: {nazev}" if lide else nazev,
-                   "prace.poznamka": u.poznamka, "prace.sazba_dph": dph, "prace.cena_bez_dph": bez, "prace.cena_s_dph": round(bez * (1 + dph / 100), 2)})
+                   "prace.poznamka": u.poznamka, "prace.sazba_dph": dph, "prace.cena_bez_dph": bez, "prace.cena_s_dph": s_dph(bez, dph)})
     return mat, pr
 
 
@@ -232,8 +233,8 @@ def _poradi(cislo):
 
 def _polozka(i, popis, mn, jedn, cena, dph, bez=None, s=None):
     mn = Decimal(mn or 0); cena = Decimal(cena or 0); dph = Decimal(dph or 0)
-    bez = Decimal(bez) if bez is not None else round(mn * cena, 2)
-    s = Decimal(s) if s is not None else round(bez * (1 + dph / 100), 2)
+    bez = Decimal(bez) if bez is not None else zaokrouhli(mn * cena)
+    s = Decimal(s) if s is not None else s_dph(bez, dph)
     return {"polozka.poradi": i, "polozka.popis": popis, "polozka.mnozstvi": mn, "polozka.jednotka": jedn, "polozka.jednotkova_cena": cena,
             "polozka.sazba_dph": dph, "polozka.cena_bez_dph": bez, "polozka.dph": s - bez, "polozka.cena_s_dph": s}
 

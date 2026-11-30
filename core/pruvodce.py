@@ -46,6 +46,11 @@ class UcetForm(UserCreationForm):
         model = User; fields = ("username", "first_name", "last_name", "email")
         labels = {"username": "Přihlašovací jméno", "first_name": "Jméno", "last_name": "Příjmení", "email": "E-mail"}
 
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        from .hesla import PRAVIDLA
+        self.fields["password1"].help_text = PRAVIDLA  # místo anglického seznamu pravidel Djanga
+
 
 class FirmaForm(forms.ModelForm):
     class Meta:

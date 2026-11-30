@@ -10,6 +10,7 @@ from django.core.validators import RegexValidator
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from . import cislovani
+from .castky import zaokrouhli, s_dph
 from .soubory import pripona_prilohy, pripona_prijate_faktury, velikost_souboru
 M2 = dict(max_digits=12, decimal_places=2, null=True, blank=True)
 def C(n=200, **k): return models.CharField(max_length=n, blank=True, **k)
@@ -230,8 +231,8 @@ class Polozka(models.Model):
     jednotka = C(20, default="ks"); jednotkova_cena = DEC(); sazba_dph = DPH(); cena_bez_dph = DEC(); cena_s_dph = DEC()
     def save(self, *a, **k):
         if self.jednotkova_cena is not None:
-            self.cena_bez_dph = round(self.mnozstvi * self.jednotkova_cena, 2)
-            self.cena_s_dph = round(self.cena_bez_dph * (1 + (self.sazba_dph or 0) / 100), 2)
+            self.cena_bez_dph = zaokrouhli(self.mnozstvi * self.jednotkova_cena)  # polovina nahoru, stejně jako export ISDOC (core/castky.py)
+            self.cena_s_dph = s_dph(self.cena_bez_dph, self.sazba_dph)
         super().save(*a, **k); self.dokument.prepocitej()
     def __str__(self): return self.popis
 class Nabidka(Dokument):

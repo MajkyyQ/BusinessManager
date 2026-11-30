@@ -136,7 +136,7 @@ Příkaz `seed_data` (testovací data) **nespouštějte**.
 
 1. Na tomto PC otevřete v prohlížeči **http://127.0.0.1:8080**.
 2. Otevře se průvodce **První spuštění**:
-   - **Krok 1, Účet administrátora:** přihlašovací jméno, jméno, příjmení, e-mail a heslo.
+   - **Krok 1, Účet administrátora:** přihlašovací jméno, jméno, příjmení, e-mail a heslo. Heslo musí mít aspoň 8 znaků, z toho jedno velké písmeno, jednu číslici a jeden speciální znak (např. `-` `.` `!`).
      Tento účet má plná práva (Nastavení, zaměstnanci, Django admin). Heslo si bezpečně uložte.
    - **Krok 2, Údaje o firmě:** povinný je jen název. IČ, DIČ, adresu, číslo účtu, logo a DPH lze doplnit
      později v **Nastavení → Firma**.

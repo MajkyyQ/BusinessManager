@@ -20,6 +20,9 @@ SYSTEM = "BusinessManager"
 # Pevný jmenný prostor pro UUID faktur: stejná faktura dostane při každém exportu stejné UUID.
 UUID_NS = uuid.UUID("6f1c2a0e-5b7d-4c1e-9a3f-2d8e4b6c1a90")
 HALER = Decimal("0.01")
+# Limity pro import ISDOCX (ZIP): rozbalený soubor .isdoc a počet souborů v archivu
+MAX_ISDOC_ROZBALENY = 20 * 1024 * 1024
+MAX_POLOZEK_ISDOCX = 100
 
 
 class NeplatneISDOC(Exception):
@@ -205,9 +208,13 @@ def _xml_ze_souboru(obsah):
     if obsah[:2] == b"PK":
         try:
             with zipfile.ZipFile(io.BytesIO(obsah)) as z:
+                if len(z.infolist()) > MAX_POLOZEK_ISDOCX: raise ChybaImportu("Archiv ISDOCX obsahuje příliš mnoho souborů.")
                 jmeno = next((n for n in z.namelist() if n.lower().endswith(".isdoc")), None)
                 if not jmeno: raise ChybaImportu("Archiv ISDOCX neobsahuje soubor .isdoc.")
-                obsah = z.read(jmeno)
+                # ochrana proti „ZIP bombě“: malý archiv by se mohl rozbalit na gigabajty a zaplnit paměť serveru
+                if z.getinfo(jmeno).file_size > MAX_ISDOC_ROZBALENY: raise ChybaImportu("Soubor .isdoc v archivu je po rozbalení příliš velký.")
+                with z.open(jmeno) as f: obsah = f.read(MAX_ISDOC_ROZBALENY + 1)
+                if len(obsah) > MAX_ISDOC_ROZBALENY: raise ChybaImportu("Soubor .isdoc v archivu je po rozbalení příliš velký.")
         except zipfile.BadZipFile:
             raise ChybaImportu("Soubor není platný archiv ISDOCX.")
     try:

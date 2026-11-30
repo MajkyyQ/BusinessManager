@@ -34,6 +34,7 @@ from .models import (Zarizeni, KontaktniOsoba, Material, ZakaznikKontakt, Zakazk
                      KalendarUdalost, Zamestnanec, Objednavka, Zakaznik, PolozkaNabidky, HistorieZmen, Zakazka, Nabidka, Faktura, NastaveniFirmy, Platba, PolozkaFaktury,
                      Dodavatel, PrijataFaktura, Priloha, CiselnaRada, Role, Opravneni)
 from . import cislovani, prvni_nastaveni, moduly
+from .castky import zaokrouhli, s_dph
 from .historie import hodnota_text
 from .models import formatuj_telefon, TEL_PRIKLAD
 from .navigace import zpet as zpet_url
@@ -607,7 +608,7 @@ class ZamestnanecForm(forms.ModelForm):
     ucet_aktivni = forms.BooleanField(label="Může se přihlásit do aplikace", required=False)
     ucet_jmeno = forms.CharField(label="Přihlašovací jméno", required=False, max_length=150)
     ucet_heslo = forms.CharField(label="Heslo", required=False, strip=False, widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}),
-                                 help_text="U existujícího účtu nechte prázdné, pokud heslo neměníte.")
+                                 help_text="Aspoň 8 znaků, z toho jedno velké písmeno, jedna číslice a jeden speciální znak (např. - . ! ?). U existujícího účtu nechte prázdné, pokud heslo neměníte.")
     ucet_heslo2 = forms.CharField(label="Heslo znovu", required=False, strip=False, widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}))
     ucet_admin = forms.BooleanField(label="Hlavní administrátor (smí všechno bez ohledu na role, včetně Django adminu)", required=False)
     prihlaseny = None
@@ -826,8 +827,8 @@ def nabidka_polozky(z):
     """Položky nabídky z provedených úkonů a použitého materiálu zakázky (ceny i DPH se berou ze zakázky)."""
     ns = NastaveniFirmy.objects.first(); dph0 = ns.vychozi_dph if ns and ns.vychozi_dph is not None else Decimal(21); out = []
     def add(popis, mn, j, cena, dph):
-        cena = cena or Decimal(0); dph = dph if dph is not None else dph0; bez = round(mn * cena, 2)
-        out.append(dict(popis=popis[:300], mnozstvi=mn, jednotka=j, cena=cena, dph=dph, bez=bez, s=round(bez * (1 + dph / 100), 2)))
+        cena = cena or Decimal(0); dph = dph if dph is not None else dph0; bez = zaokrouhli(mn * cena)
+        out.append(dict(popis=popis[:300], mnozstvi=mn, jednotka=j, cena=cena, dph=dph, bez=bez, s=s_dph(bez, dph)))
     for u in z.provedenyukon_set.select_related("typ_ukonu"):
         add(u.typ_ukonu.nazev, Decimal(1), "ks", u.cena, u.sazba_dph)
     for m in z.pouzitymaterial_set.select_related("material"): add(m.material.nazev, m.mnozstvi, m.material.jednotka or "ks", m.jednotkova_cena, m.sazba_dph)
@@ -1273,7 +1274,7 @@ def zapis_platbu_na_miste(request, z):
     castka = _dec(request.POST.get("castka", "")); zpusob = request.POST.get("zpusob", "")
     if castka is None or castka <= 0 or castka >= Decimal("1e10"): messages.error(request, "Zadejte zaplacenou částku (kladné číslo)."); return None
     if zpusob not in Platba.NA_MISTE: messages.error(request, "Vyberte způsob platby na místě."); return None
-    p = Platba.objects.create(zakazka=z, stav="Zaplaceno", zpusob=zpusob, castka=round(castka, 2), datum_zaplaceni=timezone.now(),
+    p = Platba.objects.create(zakazka=z, stav="Zaplaceno", zpusob=zpusob, castka=zaokrouhli(castka), datum_zaplaceni=timezone.now(),
                               poznamka=request.POST.get("poznamka", "").strip()[:500] or "Zaplaceno na místě bez faktury")
     log(request, z, "Platba na místě", "castka", "", f"{str(p.castka).replace('.', ',')} Kč – {zpusob}")
     messages.success(request, f"Zapsána platba na místě: {str(p.castka).replace('.', ',')} Kč ({zpusob}).")

@@ -33,11 +33,11 @@ Historie změn & záložka Historie změn, Nastavení \\
 \hline
 \end{longtable}
 
-\subsection{Přijetí zakázky}
+\subsection{Přijetí zakázky}\label{sec:prijeti-zakazky}
 
 Formulář \enquote{Nová zakázka} odpovídá dřívějšímu papírovému zakázkovému listu, a~proto jsou všechny údaje na jedné obrazovce v~pořadí, v~jakém je pracovník od zákazníka zjišťuje. Pracovník vyhledá zákazníka zadáním části jména, firmy, telefonu nebo IČO, a~pokud neexistuje, založí ho v~dialogovém okně bez opuštění formuláře. Stejně vybere nebo založí zařízení (nabízí se jen zařízení vybraného zákazníka) a~kontaktní osobu, zapíše popis závady a~nahraje fotografie. Po uložení aplikace v~jedné databázové transakci vytvoří zakázku se stavem \enquote{Nová}, přidělí jí číslo podle číselné řady, uloží navázané záznamy, zapíše událost do kalendáře a~záznam do historie změn.
 
-\subsection{Řízení stavu zakázky}
+\subsection{Řízení stavu zakázky}\label{sec:stav-zakazky}
 
 Stav zakázky ukazuje, v~jaké fázi se oprava nachází, a~umožňuje rychle zjistit, která zařízení jsou ve firmě a~co je připraveno k~vyzvednutí. V~detailu zakázky se zobrazují jen tlačítka akcí, které jsou v~aktuálním stavu dovoleny (obrázek~\ref{fig:stavy}). Povolené přechody jsou v~kódu popsány dvěma slovníky (stav $\rightarrow$ povolené akce, akce $\rightarrow$ cílový stav) a~pohled akci před provedením ověří. Při vydání zařízení se uloží datum vydání a~kdo zařízení vydal. Ruční změnu stavu mimo pracovní postup smí jen administrátor nebo zaměstnanec s~oprávněním. Sám se stav mění jen u~nové zakázky: přidáním první práce přejde do stavu \enquote{Rozpracováno} a~vytvořením nabídky do stavu \enquote{Čeká na schválení}; obě změny se zapíší do historie. Každý stav má barvu, kterou si firma zvolí v~nastavení, a~vedle barvy je vždy uveden i~název stavu.
 
@@ -69,11 +69,11 @@ Stav zakázky ukazuje, v~jaké fázi se oprava nachází, a~umožňuje rychle zj
 \caption{Hlavní přechody mezi stavy zakázky (zrušit lze i rozpracovanou zakázku a z rozpracované zakázky lze přejít zpět do čekání)}\label{fig:stavy}
 \end{figure}
 
-\subsection{Práce a materiál}
+\subsection{Práce a materiál}\label{sec:prace-material}
 
 Evidence provedených prací a~použitého materiálu je podkladem pro ocenění zakázky a~pro položky dokladů. U~práce uživatel vybere typ úkonu z~katalogu, zadá cenu, sazbu DPH a~pracovníky. Materiál vyhledá v~katalogu a~zadá množství; aplikace sama doplní poslední známou cenu a~při uložení ji k~zakázce \enquote{zamrazí}, takže změna ceníku neovlivní starší zakázky. Tlačítkem \enquote{+ Přidat} lze do jednoho formuláře zapsat více prací nebo položek materiálu a~uložit je najednou. Poznámka k~práci je interní a~do zakázkového listu ani do položek dokladu se nepropisuje.
 
-\subsection{Cenová nabídka, faktura a platby}
+\subsection{Cenová nabídka, faktura a platby}\label{sec:nabidka-faktura}
 
 Nabídka i~faktura se vytvoří z~pracovní plochy zakázky. Formulář ukáže náhled položek, které budou převzaty, včetně součtů. Každá práce se stane položkou s~množstvím 1, každý materiál položkou s~množstvím, jednotkou a~cenou; chybějící sazbu DPH doplní výchozí sazba firmy. Položky vznikají jen ze zakázky, ručně se do vystaveného dokladu nepřidávají. Doklad dostane číslo podle číselné řady, kterou si firma nastaví podle vzoru (například \texttt{Fa0001} nebo \texttt{001-04-11/2026}), a~uloží si kopii údajů zákazníka. Nabídka přebírá pořadové číslo zakázky, další nabídka ke stejné zakázce dostane příponu (například \texttt{2026-048-2}). Po vytvoření nabídky aplikace nabídne pokračovat do zakázky nebo rovnou na fakturu. Spolu s~fakturou se založí platba ve stavu \enquote{Čeká na zaplacení}, kterou uživatel po úhradě jedním tlačítkem označí jako zaplacenou; obě události se zapíší do kalendáře.
 
@@ -82,7 +82,7 @@ Zákazník může zaplatit i~přímo při vyzvednutí zařízení bez faktury, t
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{obrazky/navrh/bm-vydat-zaplaceno-na-miste.png}
-\caption{Vydání zakázky se zápisem platby na místě bez faktury (zdroj: vlastní)}\label{obr:bm-platba-na-miste}
+\caption{Vydání zakázky se zápisem platby na místě bez faktury (zdroj: vlastní, data z~testovací databáze)}\label{obr:bm-platba-na-miste}
 \end{figure}
 
 Jak se data zakázky převedou na doklad a~dále na dokument, popisuje oddíl~\ref{sec:tok-dat}.

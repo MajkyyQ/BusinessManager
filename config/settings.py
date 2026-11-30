@@ -57,6 +57,8 @@ else:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 LANGUAGE_CODE = "cs"; TIME_ZONE = "Europe/Prague"; USE_I18N = True; USE_TZ = True
 STATIC_URL = "static/"; STATIC_ROOT = BASE_DIR / "staticfiles"; MEDIA_URL = "media/"; MEDIA_ROOT = BASE_DIR / "media"
+# Heslo k účtu: aspoň 8 znaků, velké písmeno, číslice a speciální znak (core/hesla.py)
+AUTH_PASSWORD_VALIDATORS = [{"NAME": "core.hesla.SlozitostHesla"}]
 X_FRAME_OPTIONS = "SAMEORIGIN"  # PDF a dokumenty v pracovní ploše (iframe)
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Omezení pokusů o přihlášení (core/prihlaseni.py): blokace se kontroluje před ověřením hesla

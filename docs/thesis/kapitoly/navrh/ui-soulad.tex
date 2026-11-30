@@ -30,7 +30,7 @@ Výběr zákazníka, zařízení a~materiálu našeptávačem s~možností zalo�
 Pracovní plocha s~naposledy otevřenými a~otevřenými zakázkami & rozpoznání místo vybavování \cite{Nielsen-heuristiky}; systém si pamatuje volby \cite[s.~2331--2332]{Sajedi2011} & splňuje \\
 Drobečková navigace a~zvýrazněná položka menu & viditelnost stavu systému \cite{Nielsen-heuristiky}; navigace \cite[s.~2332--2333]{Sajedi2011} & splňuje \\
 Hlášení po uložení nebo smazání & informativní zpětná vazba \cite{Shneiderman-pravidla} & splňuje \\
-Záznamy s~historií se jen deaktivují, změny se zapisují do historie & snadné vrácení akcí \cite{Shneiderman-pravidla}; nouzový východ \cite[s.~2331]{Sajedi2011} & splňuje \\
+Zákazníci, zařízení, zaměstnanci a~číselníky se jen deaktivují a~lze je znovu zapnout, ostatní záznamy (například fotografie nebo zakázka) se po potvrzení smažou; změny i~smazání se zapisují do historie & snadné vrácení akcí \cite{Shneiderman-pravidla}; nouzový východ \cite[s.~2331]{Sajedi2011} & splňuje \\
 Nastavení a~šablony vidí jen uživatel s~oprávněním Nastavení, ostatní tlačítka se skrývají podle role & postupné odhalování \cite{Nielsen-progressive}; skrýt funkce podle oprávnění \cite[s.~2331]{Sajedi2011} & splňuje \\
 Stav zakázky má barvu (volitelnou v~nastavení) i~text & barva jen jako doplněk \cite[s.~2329]{Sajedi2011}; \zk{WCAG} 1.4.1 \cite{WCAG22} & splňuje \\
 Aplikace obsahuje jen funkce, které firma potřebuje & minimalistický design \cite{Nielsen-heuristiky}; skrýt informace navíc \cite[s.~2332]{Sajedi2011} & splňuje \\
@@ -55,7 +55,7 @@ Při návrhu seznamů aplikace byly využity podněty z~rešerše (oddíl~\ref{s
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{obrazky/navrh/bm-zakazky-filtr.png}
-\caption{Seznam zakázek v~aplikaci s~otevřeným oknem Filtrovat, stavy s~počty záznamů a~řazením podle data (zdroj: vlastní)}\label{obr:bm-filtr-stavu}
+\caption{Seznam zakázek v~aplikaci s~otevřeným oknem Filtrovat, stavy s~počty záznamů a~řazením podle data (zdroj: vlastní, data z~testovací databáze)}\label{obr:bm-filtr-stavu}
 \end{figure}
 
 \begin{figure}[h]
@@ -67,7 +67,7 @@ Při návrhu seznamů aplikace byly využity podněty z~rešerše (oddíl~\ref{s
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{obrazky/navrh/bm-zakazky-kanban.png}
-\caption{Kanbanové zobrazení zakázek v~aplikaci, sloupce odpovídají stavům zakázky, inspirováno Odoo (zdroj: vlastní)}\label{obr:bm-kanban}
+\caption{Kanbanové zobrazení zakázek v~aplikaci, sloupce odpovídají stavům zakázky, inspirováno Odoo (zdroj: vlastní, data z~testovací databáze)}\label{obr:bm-kanban}
 \end{figure}
 
 \subsection{Úpravy rozhraní podle doporučení}\label{sec:ui-upravy}

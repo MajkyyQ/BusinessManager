@@ -143,6 +143,21 @@ class PrijateFakturyTest(TestCase):
         r = self._nahraj(b"<html>nic</html>", "x.isdoc")
         self.assertEqual(r.status_code, 200); self.assertContains(r, "není faktura ve formátu ISDOC")
 
+    def test_isdocx_zip_bomba_se_nerozbali(self):
+        # malý archiv, který by se rozbalil na víc než povolený limit, se odmítne bez načtení do paměti
+        import io, zipfile
+        from unittest import mock
+        from .models import PrijataFaktura
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z: z.writestr("faktura.isdoc", self.obsah + b" " * 5000)
+        with mock.patch.object(isdoc, "MAX_ISDOC_ROZBALENY", 4000):
+            r = self._nahraj(b.getvalue(), "faktura.isdocx")
+        self.assertContains(r, "po rozbalení příliš velký"); self.assertFalse(PrijataFaktura.objects.exists())
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            for i in range(isdoc.MAX_POLOZEK_ISDOCX + 1): z.writestr(f"p{i}.txt", b"x")
+        self.assertContains(self._nahraj(b.getvalue(), "faktura.isdocx"), "příliš mnoho souborů")
+
 
 class IntegritniOmezeniTest(TestCase):
     """Omezení přidaná podle Silberschatz et al., Database System Concepts, kap. 4.4 a 6.5.2."""
@@ -1870,3 +1885,53 @@ class KalendarRozsahTest(TestCase):
         from .models import KalendarUdalost
         e = KalendarUdalost.objects.create(nazev="Přijato", typ="Přijetí zakázky", automaticka=True)
         self.assertEqual(e.barva, "")
+
+
+class ZaokrouhleniCastekTest(TestCase):
+    """Částky se zaokrouhlují na haléře polovinou nahoru (3,025 → 3,03), v aplikaci stejně jako v exportu ISDOC."""
+    def test_funkce(self):
+        from .castky import zaokrouhli, s_dph
+        self.assertEqual(zaokrouhli(Decimal("2.125")), Decimal("2.13"))
+        self.assertEqual(zaokrouhli(Decimal("1.005")), Decimal("1.01"))
+        self.assertEqual(zaokrouhli(Decimal("-2.125")), Decimal("-2.13"))
+        self.assertEqual(s_dph(Decimal("2.50"), Decimal("21")), Decimal("3.03"))
+
+    def test_polozka_faktury_a_isdoc_se_shoduji(self):
+        NastaveniFirmy.objects.all().delete()
+        NastaveniFirmy.objects.create(nazev_firmy="Servis s.r.o.", ico="12345678", dic="CZ12345678", mena="CZK")
+        f = Faktura.objects.create(zakaznik=Zakaznik.objects.create(firma="Odběratel a.s."), datum_vystaveni=date(2026, 11, 30))
+        p = PolozkaFaktury.objects.create(faktura=f, popis="Těsnění", mnozstvi=Decimal("1"), jednotkova_cena=Decimal("2.50"), sazba_dph=Decimal("21"))
+        p2 = PolozkaFaktury.objects.create(faktura=f, popis="Šroub", mnozstvi=Decimal("0.5"), jednotkova_cena=Decimal("0.25"), sazba_dph=Decimal("0"))
+        self.assertEqual((p.cena_bez_dph, p.cena_s_dph), (Decimal("2.50"), Decimal("3.03")))  # 3,025 → 3,03 (bankéřsky by bylo 3,02)
+        self.assertEqual(p2.cena_bez_dph, Decimal("0.13"))  # 0,125 → 0,13
+        f.refresh_from_db(); self.assertEqual(f.cena_s_dph, Decimal("3.16"))
+        x = etree.fromstring(isdoc.faktura_isdoc(f))
+        radky = x.findall("i:InvoiceLines/i:InvoiceLine", NS)
+        self.assertEqual(radky[0].findtext("i:LineExtensionAmountTaxInclusive", namespaces=NS), "3.03")
+        self.assertEqual(x.findtext("i:LegalMonetaryTotal/i:PayableAmount", namespaces=NS), "3.16")
+
+
+class PravidlaHeslaTest(TestCase):
+    """Heslo k účtu: aspoň 8 znaků, velké písmeno, číslice a speciální znak – v průvodci i ve formuláři zaměstnance."""
+    def test_validator(self):
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError
+        for spatne in ("123", "Krat-1", "bez-velkeho-1", "BezCislice-x", "BezSpecialu1"):
+            with self.subTest(heslo=spatne), self.assertRaises(ValidationError): validate_password(spatne)
+        validate_password("Tajne-heslo-123")  # projde
+        validate_password("Servis.2026")
+
+    def test_pruvodce_neprijme_slabe_heslo(self):
+        from .pruvodce import PrvniSpusteniMiddleware
+        PrvniSpusteniMiddleware.hotovo = False; NastaveniFirmy.objects.all().delete()
+        self.assertContains(self.client.get(reverse("pruvodce_ucet")), "jedna číslice a jeden speciální znak")
+        r = self.client.post(reverse("pruvodce_ucet"), {"username": "sef", "first_name": "", "last_name": "", "email": "", "password1": "123", "password2": "123"})
+        self.assertEqual(r.status_code, 200); self.assertContains(r, "aspoň 8 znaků"); self.assertFalse(User.objects.exists())
+
+    def test_zamestnanec_neprijme_slabe_heslo(self):
+        from .models import Zamestnanec
+        NastaveniFirmy.objects.get_or_create(nazev_firmy="Servis")
+        self.client.force_login(User.objects.create_user("admin", password="x", is_staff=True))
+        r = self.client.post(reverse("create", args=["zamestnanec"]), {"jmeno": "Petr", "prijmeni": "Novák", "aktivni": "on", "ucet_aktivni": "on",
+                                                                      "ucet_jmeno": "petr", "ucet_heslo": "heslo1234", "ucet_heslo2": "heslo1234"})
+        self.assertEqual(r.status_code, 200); self.assertContains(r, "velké písmeno"); self.assertFalse(Zamestnanec.objects.filter(prijmeni="Novák").exists())
