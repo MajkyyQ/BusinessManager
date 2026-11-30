@@ -55,7 +55,7 @@ Databáze obsahuje 31~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Na
   \draw[densely dashed] (ukon) -- node[bm vazba] {M:N} (zam);
   \draw (mat) -- node[bm vazba] {1:N} (pmat);
 \end{tikzpicture}
-\caption{Schéma databáze -- zakázka a navázané tabulky (čárkovaně vazby M:N)}\label{fig:db-zakazka}
+\caption{Schéma databáze -- zakázka a~navázané tabulky (čárkovaně vazby M:N) (zdroj: vlastní)}\label{fig:db-zakazka}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -95,7 +95,7 @@ Databáze obsahuje 31~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Na
   \draw (dodavatel) -- node[bm vazba] {1:N} (prijata);
   \draw (zakazka.east) to[out=0, in=0, looseness=1.15] node[bm vazba, pos=0.62] {1:N} (prijata.east);
 \end{tikzpicture}
-\caption{Schéma databáze -- zakázka a~důležité doklady, platby a~kalendář}\label{fig:db-doklady}
+\caption{Schéma databáze -- zakázka a~důležité doklady, platby a~kalendář (zdroj: vlastní)}\label{fig:db-doklady}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -120,7 +120,7 @@ Databáze obsahuje 31~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Na
   \draw[densely dashed] (role) -- node[bm vazba] {M:N} (opr);
   \draw (user) -- node[bm vazba] {1:N} (hist);
 \end{tikzpicture}
-\caption{Schéma databáze -- uživatelé, oprávnění a nastavení}\label{fig:db-ostatni}
+\caption{Schéma databáze -- uživatelé, oprávnění a~nastavení (zdroj: vlastní)}\label{fig:db-ostatni}
 \end{figure}
 \subsection{Klíčové části modelu}\label{sec:tabulky}
 
@@ -128,7 +128,7 @@ Databáze obsahuje 31~tabulek aplikace a~10~vazebních tabulek pro vazby M:N. Na
 
 \paragraph{Doklady.} Nabídka a~faktura mají vlastní tabulky položek (PolozkaNabidky, PolozkaFaktury) a~kromě odkazu na zákazníka obsahují i~\emph{kopii jeho údajů} (jméno, firmu, adresu, IČO a~DIČ) v~okamžiku vystavení. Pozdější změna adresy zákazníka tak vystavený doklad nezmění. Toto zdvojení údajů je záměrnou odchylkou od normalizace, kterou zdůvodňuje oddíl~\ref{sec:principy-odchylky}. Každá položka si při uložení spočítá cenu bez DPH a~s~DPH a~přepočítá součty dokladu. Podobu čísel dokladů určuje tabulka CiselnaRada. K~faktuře se váže platba (Platba).
 
-\paragraph{Kalendář a historie.} Tabulka KalendarUdalost uchovává ruční i~automatické události (přijetí a~vydání zakázky, vystavení a~zaplacení faktury, splatnost přijaté faktury), které vznikají signály modelů. Vícedenní událost má vyplněný i~sloupec \texttt{datum\_do} a~omezení \texttt{CHECK} hlídá, že konec není dřív než začátek; sloupec \texttt{barva} nese jednu z~osmi povolených barev vlastní události. Tabulka HistorieZmen zaznamenává, kdo, kdy a~co v~aplikaci změnil.
+\paragraph{Kalendář a~historie.} Tabulka KalendarUdalost uchovává ruční i~automatické události (přijetí a~vydání zakázky, vystavení a~zaplacení faktury, splatnost přijaté faktury), které vznikají signály modelů. Vícedenní událost má vyplněný i~sloupec \texttt{datum\_do} a~omezení \texttt{CHECK} hlídá, že konec není dřív než začátek; sloupec \texttt{barva} nese jednu z~osmi povolených barev vlastní události. Tabulka HistorieZmen zaznamenává, kdo, kdy a~co v~aplikaci změnil.
 
 \paragraph{Přijaté faktury} od dodavatelů eviduje tabulka PrijataFaktura spolu s~číselníkem dodavatelů (Dodavatel). Nejsou součástí dokladů firmy, ale přehledu jejích závazků.
 
