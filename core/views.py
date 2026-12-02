@@ -42,6 +42,7 @@ from . import prava as P
 
 MODELS = {m._meta.model_name: m for m in apps.get_app_config("core").get_models()}
 READONLY = {"historiezmen", "opravneni"}  # oprávnění určuje aplikace (core/prava.py), měnit se dají jen jejich přiřazení rolím
+JEN_UPRAVA = P.JEN_UPRAVA  # údaje o firmě: jediný záznam, jde jen upravit (ne smazat ani založit druhý)
 SECT = [("plocha", "🖥 Pracovní plocha", "dashboard", []), ("zakazky", "📋 Zakázky", "list", ["zakazka"]), ("zakaznici", "👥 Zákazníci", "list", ["zakaznik"]),
         ("zarizeni", "🔧 Zařízení", "zarizeni_prehled", []),
         ("dokumenty", "📄 Dokumenty", "dokumenty", []), ("kalendar", "📅 Kalendář", "kalendar", []), ("nastaveni", "⚙ Nastavení", "nastaveni", [])]
@@ -58,6 +59,9 @@ SEC["ciselnarada"] = ("nastaveni", "Dokumenty")
 SEC["sablonadokumentu"] = ("dokumenty", None)  # šablony smí upravovat každý uživatel, nejsou součástí Nastavení
 
 def je_admin(user): return P.ma(user, P.NASTAVENI)
+def _id(x):
+    """Číslo záznamu z adresy nebo formuláře; cokoli jiného (abc, prázdné) = 0, tedy žádný záznam (místo chyby 500)."""
+    return int(x) if str(x or "").isdigit() else 0
 def jen_admin_ok(request, slug=None):
     """Nastavení (údaje firmy, DPH, uživatelé, katalogy, systém) smí otevřít jen ten, kdo má oprávnění Nastavení (hlídá i core.prava.PravaMiddleware)."""
     if slug is not None and SEC.get(slug, (None,))[0] != "nastaveni": return True
@@ -149,7 +153,7 @@ def lookup_new(request, slug):
     form = modelform_factory(M, form=ZakaznikForm if slug == "zakaznik" else BaseForm, fields=c["new"], formfield_callback=cb)(request.POST or None)
     ctx = {"form": form, "slug": slug, "dep": dep, "title": nadpis_novy(slug, M)}
     if request.method == "POST":
-        if slug == "zarizeni" and not dep.isdigit(): form.add_error(None, "Nejdřív vyberte zákazníka.")
+        if slug == "zarizeni" and not (dep.isdigit() and Zakaznik.objects.filter(pk=dep).exists()): form.add_error(None, "Nejdřív vyberte zákazníka.")
         elif form.is_valid():
             cd = form.cleaned_data; dup = None
             if slug == "zarizeni" and cd["seriove_cislo"]:
@@ -338,6 +342,7 @@ def _mimo_seznam(request, slug):
 def lst(request, slug):
     if not jen_admin_ok(request, slug): return redirect("dashboard")
     if slug in SKRYTE_SEZNAMY: return redirect(_mimo_seznam(request, slug))
+    if slug in JEN_UPRAVA: return redirect("nastaveni_firma")
     M = get(slug); q = request.GET.get("q", ""); qs = M.objects.all(); flt = {}; o = ""
     if q:
         f = Q()
@@ -435,6 +440,7 @@ def edit(request, slug, pk=None):
     if not jen_admin_ok(request, slug): return redirect("dashboard")
     M = get(slug)
     if slug in READONLY: raise Http404
+    if slug in JEN_UPRAVA and not pk: return redirect("nastaveni_firma")  # otevře úpravu jediného záznamu (případně ho založí)
     if slug == "nabidka" and not pk:  # nabídka se vždy zakládá ze zakázky
         q = {"zakazka": request.GET.get("zakazky") or request.GET.get("zakazka") or "", "next": request.GET.get("next", "")}
         return redirect(reverse("nabidka_nova") + "?" + urlencode({k: x for k, x in q.items() if x}))
@@ -452,11 +458,11 @@ def edit(request, slug, pk=None):
     o = get_object_or_404(M, pk=pk) if pk else None
     zak = None  # nové zařízení vzniká jen ze zakázky (přijetí zařízení), ne samostatně
     if slug == "zarizeni" and not o:
-        zak = Zakazka.objects.filter(pk=request.GET.get("zakazka") or 0).select_related("zakaznik").first()
+        zak = Zakazka.objects.filter(pk=_id(request.GET.get("zakazka"))).select_related("zakaznik").first()
         if not zak:
             messages.info(request, "Nové zařízení se zakládá s novou zakázkou (zařízení se eviduje, když ho zákazník přinese)."); return redirect("zakazka_nova")
     if slug == "platba" and not o:  # ručně se zapisuje jen platba k zakázce bez faktury (např. hotově); platbu faktury řeší tlačítko Zaplaceno u faktury
-        zak = Zakazka.objects.filter(pk=request.GET.get("zakazka") or 0).first()
+        zak = Zakazka.objects.filter(pk=_id(request.GET.get("zakazka"))).first()
         if not zak: messages.info(request, "Platba se zapisuje u zakázky (Dokumenty zakázky → Přidat platbu). Platbu faktury označíte tlačítkem Zaplaceno v detailu faktury."); return redirect(zpet_url(request) or "dokumenty")
     exclude = {"zakazka": ["stav", "datum_vydani"], "zamestnanec": ["uzivatel"], "priloha": ["typ_souboru"], "zarizeni": [] if o else ["zakaznik"],
                "platba": ["faktura"] + ([] if o else ["stav"])}.get(slug, [])  # stav se mění jen akcemi workflow, účet zaměstnance má vlastní sekci, typ souboru se pozná z přípony
@@ -711,6 +717,8 @@ ROZVRH = {  # slug -> (úvodní text, [(nadpis sekce, [(pole, šířka 1–12)])
 
 def delete(request, slug, pk):
     if not jen_admin_ok(request, slug): return redirect("dashboard")
+    if slug in JEN_UPRAVA:
+        messages.error(request, "Údaje o firmě nelze smazat, jen upravit."); return redirect("nastaveni_firma")
     M = get(slug); o = get_object_or_404(M, pk=pk)
     if slug in READONLY: raise Http404
     detail_url = reverse("detail", args=[slug, pk])
@@ -727,7 +735,11 @@ def delete(request, slug, pk):
             messages.success(request, "Zaměstnanec byl vyřazen a jeho přihlašovací účet zrušen. U zakázek a dokladů zůstává uveden." if zprava else
                              "Záznam byl deaktivován (smazání se u záznamů s historií neprovádí).")
             return redirect(safe_next(request) or zpet_url(request) or reverse("list", args=[slug]))
-        try: log(request, o, "Smazání"); o.delete(); messages.success(request, "Smazáno.")
+        try:
+            with transaction.atomic():  # při chybě se vrátí i zápis do historie a smazané automatické události
+                if slug == "zakazka": KalendarUdalost.objects.filter(zakazka=o, automaticka=True).delete()  # odvozené události (přijetí, vydání) zakázku nedrží
+                log(request, o, "Smazání"); o.delete()
+            messages.success(request, "Smazáno.")
         except ProtectedError: messages.error(request, "Záznam nelze smazat, je na něj navázán jiný záznam."); return redirect(safe_next(request) or zpet_url(request) or detail_url)
         return redirect(safe_next(request) or zpet_url(request, vynechat=[detail_url]) or (_mimo_seznam(request, slug) if slug in SKRYTE_SEZNAMY else reverse("list", args=[slug])))  # smazaný záznam už nejde otevřít
     return R(request, "delete", slug=slug, M=M, o=o, zrusit=safe_next(request) or zpet_url(request) or detail_url)
@@ -818,7 +830,7 @@ def plocha(request, pk):
     hlavni = hlavni_akce(z, ukony.exists(), z.nabidka_set.exists(), ma_fakturu or zapl is not None)  # zaplaceno na místě = faktura už není potřeba
     return R(request, "plocha", **stav_ctx(request, z), hlavni=hlavni, akce_modulu=moduly.akce_zakazky(request, z), sec="zakazky", crumbs=[("📋 Zakázky", reverse("list", args=["zakazka"])), (str(z), None)], tabs=tabs, pril=pril, hist=hist, z=z, items=items, foto=foto, dok=dok, nxt=request.path, zarizeni=z.zarizeni.all(),
              kontakty=z.zakazkakontakt_set.select_related("kontakt"), zam=zapojeni_zamestnanci(z), ukony=ukony, mat=mat, sum_u=sum_u, sum_m=sum_m, platby=platby,
-             zapl=zapl, ma_fakturu=ma_fakturu, dodatecna_platba=bool(z.stav and z.stav.nazev == "Vydáno" and not zapl and not ma_fakturu), k_zaplaceni=sum((x["s"] for x in nabidka_polozky(z)), Decimal(0)), zpusoby_na_miste=Platba.NA_MISTE,
+             zapl=zapl, ma_fakturu=ma_fakturu, smi_platit=P.ma(request.user, P.FAKTURY), dodatecna_platba=bool(z.stav and z.stav.nazev == "Vydáno" and not zapl and not ma_fakturu and P.ma(request.user, P.FAKTURY)), k_zaplaceni=sum((x["s"] for x in nabidka_polozky(z)), Decimal(0)), zpusoby_na_miste=Platba.NA_MISTE,
              obrazky_platby=moduly.obrazky_platby(request, z, Platba.NA_MISTE) if not zapl else {},
              planovano=KalendarUdalost.objects.filter(zakazka=z, typ="Vlastní událost").order_by("datum"))
 
@@ -853,7 +865,7 @@ def nahled_noveho(request, typ, pk):
     return reverse("dokument", args=[typ, pk]) + "?" + urlencode(q)
 
 def nabidka_nova(request):
-    z0 = Zakazka.objects.filter(pk=request.GET.get("zakazka") or 0).first()
+    z0 = Zakazka.objects.filter(pk=_id(request.GET.get("zakazka"))).first()
     form = NabidkaForm(request.POST or None, initial={"zakazka": z0, "datum": timezone.localtime().strftime("%Y-%m-%dT%H:%M")})
     if request.method == "POST" and form.is_valid():
         z = form.cleaned_data["zakazka"]
@@ -867,7 +879,7 @@ def nabidka_nova(request):
         if z.stav and z.stav.nazev == "Nová": set_stav(request, z, "Čeká na schválení")  # nabídka čeká na schválení zákazníkem
         messages.success(request, f"Nabídka {n.cislo_nabidky} vytvořena ze zakázky {z.cislo_zakazky}.", extra_tags="vytvoreno")
         return redirect(nahled_noveho(request, "nabidka", n.pk))
-    z = form["zakazka"].value() and Zakazka.objects.filter(pk=form["zakazka"].value()).first()
+    z = form["zakazka"].value() and Zakazka.objects.filter(pk=_id(form["zakazka"].value())).first()
     return R(request, "nabidka_nova", sec="dokumenty", form=form, nahled=nahled_ctx(z) if z else None)
 
 # ---------------- Faktura ze zakázky ----------------
@@ -887,7 +899,7 @@ class FakturaForm(forms.Form):
         return c
 
 def faktura_nova(request):
-    z0 = Zakazka.objects.filter(pk=request.GET.get("zakazka") or 0).first(); dnes = timezone.localdate()
+    z0 = Zakazka.objects.filter(pk=_id(request.GET.get("zakazka"))).first(); dnes = timezone.localdate()
     form = FakturaForm(request.POST or None, initial={"zakazka": z0, "datum": dnes, "splatnost": dnes + timedelta(days=SPLATNOST_DNI)})
     if request.method == "POST" and form.is_valid():
         z = form.cleaned_data["zakazka"]; d = form.cleaned_data["datum"]
@@ -902,7 +914,7 @@ def faktura_nova(request):
             log(request, f, "Vytvoření", popis_z=z)
         messages.success(request, f"Faktura {f.cislo_faktury} vytvořena ze zakázky {z.cislo_zakazky}.", extra_tags="vytvoreno")
         return redirect(nahled_noveho(request, "faktura", f.pk))
-    z = form["zakazka"].value() and Zakazka.objects.filter(pk=form["zakazka"].value()).first()
+    z = form["zakazka"].value() and Zakazka.objects.filter(pk=_id(form["zakazka"].value())).first()
     return R(request, "faktura_nova", sec="dokumenty", form=form, nahled=dict(nahled_ctx(z), doklad="faktura") if z else None)
 
 class ZakazkaSelect(forms.Select):
@@ -933,8 +945,8 @@ class ObjednavkaForm(forms.Form):
         return c
 
 def objednavka_nova(request):
-    z0 = Zakazka.objects.filter(pk=request.GET.get("zakazka") or 0).first()
-    k0 = z0.zakaznik if z0 else Zakaznik.objects.filter(pk=request.GET.get("zakaznik") or 0).first()
+    z0 = Zakazka.objects.filter(pk=_id(request.GET.get("zakazka"))).first()
+    k0 = z0.zakaznik if z0 else Zakaznik.objects.filter(pk=_id(request.GET.get("zakaznik"))).first()
     form = ObjednavkaForm(request.POST or None, request.FILES or None, initial={"zakaznik": k0, "zakazka": z0, "datum": timezone.localdate()})
     if request.method == "POST" and form.is_valid():
         c = form.cleaned_data; z = c["zakazka"]
@@ -951,7 +963,7 @@ def objednavka_nova(request):
     return R(request, "objednavka_nova", sec="dokumenty", form=form)
 
 def nabidka_nahled(request):
-    z = Zakazka.objects.filter(pk=request.GET.get("zakazka") or 0).first()
+    z = Zakazka.objects.filter(pk=_id(request.GET.get("zakazka"))).first()
     return render(request, "core/nabidka_nahled.html", dict(nahled_ctx(z) if z else {}, doklad=request.GET.get("doklad", "nabidka")))
 
 # ---------------- Zákazníci ----------------
@@ -1003,6 +1015,7 @@ def kalendar(request):
     v = request.GET.get("v", "month"); v = v if v in ("month", "week", "day") else "month"
     try: d = date.fromisoformat(request.GET.get("d", ""))
     except ValueError: d = timezone.localdate()
+    if not 1900 <= d.year <= 2999: d = timezone.localdate()  # krajní roky (1, 9999): výpočet sousedního měsíce/týdne by přetekl rozsah data
     typy = [x[0] for x in KalendarUdalost._meta.get_field("typ").choices]; zamestnanci = list(Zamestnanec.objects.filter(aktivni=True))
     typ = [t for t in dict.fromkeys(request.GET.getlist("typ")) if t in typy]; zam = [z for z in dict.fromkeys(request.GET.getlist("zam")) if z.isdigit()]  # víc hodnot naráz
     if v == "month":
@@ -1115,28 +1128,60 @@ def nastaveni_zaloha(request):
 def _dec(x):
     try: return Decimal(str(x).replace(",", ".").replace(" ", "")) if str(x).strip() else None
     except Exception: return None
+MAX_CASTKA = Decimal("1e10")  # pole částek jsou numeric(12,2): větší číslo by databáze odmítla chybou 500
+def _castka_chyba(x, nazev, kladna=False):
+    """Text chyby pro částku nebo množství ze zakázkového listu (None = v pořádku nebo nevyplněno)."""
+    if x is None: return None
+    if not x.is_finite() or abs(x) >= MAX_CASTKA: return f"{nazev}: příliš velké číslo."
+    if kladna and x <= 0: return f"{nazev} musí být větší než 0."
+    if x < 0: return f"{nazev} nesmí být záporná."
+    return None
+def _dph_chyba(x):
+    if x is not None and (not x.is_finite() or not 0 <= x <= 100): return "Sazba DPH musí být mezi 0 a 100 %."
+    return None
+def _zakazka_nova_kontrola(P, ids):
+    """Ověří vstupy zakázkového listu dřív, než se cokoli uloží. Vrací (chyba, data); při chybě se neuloží nic."""
+    try: dt = parse_datetime(P.get("datum_prijeti", "")) or timezone.now()
+    except ValueError: return "Neplatné datum přijetí.", None
+    k = KontaktniOsoba.objects.filter(pk__in=ids("kontakt")).first(); role = P.get("kontakt_role", "")
+    if k and role not in ZakazkaKontakt.ROLE: return "Vyberte platnou roli kontaktní osoby.", None
+    typy = set(TypUkonu.objects.values_list("pk", flat=True)); materialy = set(Material.objects.values_list("pk", flat=True))
+    ukony, mat = [], []
+    for t, c, d in zip(P.getlist("ukon_typ"), P.getlist("ukon_cena"), P.getlist("ukon_dph")):
+        if not t.isdigit(): continue
+        if int(t) not in typy: return "Vybraný typ práce neexistuje.", None
+        c, d = _dec(c), _dec(d); e = _castka_chyba(c, "Cena práce") or _dph_chyba(d)
+        if e: return e, None
+        ukony.append((int(t), c, d))
+    for m, mn, c, d in zip(P.getlist("mat_id"), P.getlist("mat_mn"), P.getlist("mat_cena"), P.getlist("mat_dph")):
+        if not m.isdigit(): continue
+        if int(m) not in materialy: return "Vybraný materiál neexistuje.", None
+        mn, c, d = _dec(mn) or Decimal(1), _dec(c), _dec(d)
+        e = _castka_chyba(mn, "Množství materiálu", kladna=True) or _castka_chyba(c, "Cena materiálu") or _dph_chyba(d)
+        if e: return e, None
+        mat.append((int(m), mn, c, d))
+    return None, dict(dt=timezone.make_aware(dt) if timezone.is_naive(dt) else dt, kontakt=k, role=role, ukony=ukony, mat=mat,
+                      prijal=Zamestnanec.objects.filter(pk__in=ids("prijal")[:1]))  # jen existující zaměstnanec
 def zakazka_nova(request):
     P = request.POST; err = None; ids = lambda n: [i for i in P.getlist(n) if i.isdigit()]
     if request.method == "POST":
         z = Zakaznik.objects.filter(pk=P.get("zakaznik") if (P.get("zakaznik") or "").isdigit() else 0).first()
         if not z: err = "Vyberte nebo vytvořte zákazníka."
-        else:
+        else: err, v = _zakazka_nova_kontrola(P, ids)
+        if not err:
             with transaction.atomic():
-                dt = parse_datetime(P.get("datum_prijeti", "")) or timezone.now()
                 o = Zakazka.objects.create(zakaznik=z, stav=stav_by_name("Nová"), popis_zavady=P.get("popis_zavady", ""),
-                                           poznamka=P.get("poznamka", ""), datum_prijeti=timezone.make_aware(dt) if timezone.is_naive(dt) else dt)
-                o.zarizeni.set(Zarizeni.objects.filter(pk__in=ids("zarizeni"), zakaznik=z)); o.zamestnanci.set(ids("prijal")[:1])  # kdo zařízení převzal
-                k = KontaktniOsoba.objects.filter(pk__in=ids("kontakt")).first()
-                if k: ZakazkaKontakt.objects.create(zakazka=o, kontakt=k, role=P.get("kontakt_role", "")); ZakaznikKontakt.objects.get_or_create(zakaznik=z, kontakt=k)
+                                           poznamka=P.get("poznamka", ""), datum_prijeti=v["dt"])
+                o.zarizeni.set(Zarizeni.objects.filter(pk__in=ids("zarizeni"), zakaznik=z)); o.zamestnanci.set(v["prijal"])  # kdo zařízení převzal
+                k = v["kontakt"]
+                if k: ZakazkaKontakt.objects.create(zakazka=o, kontakt=k, role=v["role"]); ZakaznikKontakt.objects.get_or_create(zakaznik=z, kontakt=k)
                 vynechane = []
                 for f in request.FILES.getlist("fotky"):
                     try: velikost_souboru(f); Fotografie.objects.create(zakazka=o, soubor=forms.ImageField().clean(f), nahral=request.user)  # jen skutečné obrázky (Pillow)
                     except forms.ValidationError: vynechane.append(f.name)
                 if vynechane: messages.warning(request, f"Tyto soubory nejsou obrázky nebo jsou větší než {settings.MAX_VELIKOST_SOUBORU_MB} MB a neuložily se: " + ", ".join(vynechane))
-                for t, c, d in zip(P.getlist("ukon_typ"), P.getlist("ukon_cena"), P.getlist("ukon_dph")):
-                    if t.isdigit(): ProvedenyUkon.objects.create(zakazka=o, typ_ukonu_id=t, cena=_dec(c), sazba_dph=_dec(d))
-                for m, mn, c, d in zip(P.getlist("mat_id"), P.getlist("mat_mn"), P.getlist("mat_cena"), P.getlist("mat_dph")):
-                    if m.isdigit(): PouzityMaterial.objects.create(zakazka=o, material_id=m, mnozstvi=_dec(mn) or Decimal(1), jednotkova_cena=_dec(c), sazba_dph=_dec(d))  # cena se uloží k použití
+                for t, c, d in v["ukony"]: ProvedenyUkon.objects.create(zakazka=o, typ_ukonu_id=t, cena=c, sazba_dph=d)
+                for m, mn, c, d in v["mat"]: PouzityMaterial.objects.create(zakazka=o, material_id=m, mnozstvi=mn, jednotkova_cena=c, sazba_dph=d)  # cena se uloží k použití
                 log(request, o, "Vytvoření")
                 if o.provedenyukon_set.exists(): prace_pridana(request, o)
             messages.success(request, f"Zakázka {o.cislo_zakazky} vytvořena.", extra_tags="vytvoreno")
@@ -1283,6 +1328,8 @@ def stav_akce(request, pk):
     z = get_object_or_404(Zakazka.objects.select_related("stav"), pk=pk); a = request.POST.get("akce", ""); n = z.stav.nazev if z.stav else ""
     if request.method == "POST":
         na_miste = request.POST.get("platba") == "na_miste"
+        if (a == "zaplaceno" or (a == "vydat" and na_miste)) and not P.ma(request.user, P.FAKTURY):  # zápis platby jen s oprávněním Faktury a platby
+            messages.error(request, "Zápis platby vyžaduje oprávnění „Faktury a platby“."); return redirect(reverse("detail", args=["zakazka", pk]))
         if a == "rucne":
             s = request.POST.get("stav", ""); novy = StavZakazky.objects.filter(pk=s).first() if s.isdigit() else None
             if not can_set_stav(request.user): messages.error(request, "Ruční změna stavu vyžaduje oprávnění.")

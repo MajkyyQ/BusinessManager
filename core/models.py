@@ -6,7 +6,8 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
+from decimal import Decimal
+from django.core.validators import RegexValidator, MinValueValidator, MaxValueValidator
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from . import cislovani
@@ -18,8 +19,12 @@ def T(): return models.TextField(blank=True)
 def A(): return models.BooleanField("aktivní", default=True)
 def DV(): return models.DateTimeField("datum vytvoření", auto_now_add=True)
 def FK(m, **k): return models.ForeignKey(m, on_delete=models.PROTECT, null=True, blank=True, **k)
-def DEC(): return models.DecimalField(**M2)
-def DPH(): return models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+# Částky a sazby DPH nesmí být záporné, sazba nejvýš 100 % (přijaté faktury mají vlastní pole bez omezení kvůli dobropisům z ISDOC)
+NEZAPORNE = MinValueValidator(0, "Hodnota nesmí být záporná.")
+def DEC(): return models.DecimalField(**M2, validators=[NEZAPORNE])
+def DPH(): return models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True,
+                                      validators=[MinValueValidator(0, "Sazba DPH musí být mezi 0 a 100 %%."), MaxValueValidator(100, "Sazba DPH musí být mezi 0 a 100 %%.")])
+def MNOZSTVI(): return models.DecimalField(max_digits=12, decimal_places=3, default=1, validators=[MinValueValidator(Decimal("0.001"), "Množství musí být větší než 0.")])
 
 # Kontroly formátu (SQLite délku textu nehlídá, PostgreSQL ano; formát hlídají tyto validátory ve formulářích)
 def validuj_ico(v):
@@ -190,7 +195,7 @@ class Material(models.Model):
 class PouzityMaterial(models.Model):
     class Meta: verbose_name = "použitý materiál"; verbose_name_plural = "Použité materiály"
     zakazka = models.ForeignKey(Zakazka, on_delete=models.CASCADE); material = models.ForeignKey(Material, on_delete=models.PROTECT)
-    mnozstvi = models.DecimalField(max_digits=12, decimal_places=3, default=1); jednotkova_cena = DEC(); sazba_dph = DPH(); poznamka = T()
+    mnozstvi = MNOZSTVI(); jednotkova_cena = DEC(); sazba_dph = DPH(); poznamka = T()
     datum_pridani = models.DateTimeField(auto_now_add=True)
     def save(self, *a, **k):  # cena se při použití zkopíruje -> historie zakázky se nemění
         if self.jednotkova_cena is None: self.jednotkova_cena = self.material.posledni_cena
@@ -227,7 +232,7 @@ class Dokument(models.Model):
         type(self).objects.filter(pk=self.pk).update(cena_bez_dph=b, cena_s_dph=s, dph=s - b)
 class Polozka(models.Model):
     class Meta: abstract = True
-    popis = models.TextField(); mnozstvi = models.DecimalField(max_digits=12, decimal_places=3, default=1)
+    popis = models.TextField(); mnozstvi = MNOZSTVI()
     jednotka = C(20, default="ks"); jednotkova_cena = DEC(); sazba_dph = DPH(); cena_bez_dph = DEC(); cena_s_dph = DEC()
     def save(self, *a, **k):
         if self.jednotkova_cena is not None:
@@ -409,7 +414,7 @@ class SazbaDPH(models.Model):
     class Meta:
         verbose_name = "sazba DPH"; verbose_name_plural = "Sazby DPH"
         constraints = [models.CheckConstraint(condition=Q(sazba__gte=0, sazba__lte=100), name="sazba_dph_rozsah",
-                                              violation_error_message="Sazba DPH musí být mezi 0 a 100 %.")]
+                                              violation_error_message="Sazba DPH musí být mezi 0 a 100 %%.")]
     sazba = models.DecimalField(max_digits=5, decimal_places=2); aktivni = A()
     def __str__(self): return f"{self.sazba} %"
 

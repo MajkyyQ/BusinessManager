@@ -1370,7 +1370,7 @@ class SystemModuluTest(TestCase):
     def test_obrazek_platby_na_miste_od_modulu(self):
         from .models import StavZakazky, Zakazka
         z = Zakazka.objects.create(zakaznik=Zakaznik.objects.create(firma="Firma"), stav=StavZakazky.objects.create(nazev="Připraveno k vyzvednutí"))
-        self.client.force_login(uzivatel("tech", "Technik"))
+        self.client.force_login(uzivatel("kancl", "Administrativa"))
         self.assertNotContains(self.client.get(reverse("plocha", args=[z.pk])), 'id="bm-pl-obr"')  # bez modulu okno beze změny
         def qr(request, zak, zpusob): return f"/kalendar/?qr={zak.pk}" if zpusob == "QR kód" else None
         def chyba(request, zak, zpusob): raise RuntimeError("chyba v modulu")
@@ -1587,7 +1587,7 @@ class PlatbaNaMisteTest(TestCase):
     def setUp(self):
         from .models import StavZakazky, Zakazka, TypUkonu, ProvedenyUkon
         NastaveniFirmy.objects.get_or_create(nazev_firmy="Servis", vychozi_dph=Decimal("21"))
-        self.client.force_login(uzivatel("tech", role="Technik"))  # vydává i technik bez oprávnění k fakturám
+        self.client.force_login(uzivatel("kancl", role="Administrativa"))  # zápis platby vyžaduje oprávnění Faktury a platby (technik viz OpravyZAudituTest)
         self.z = Zakazka.objects.create(zakaznik=Zakaznik.objects.create(jmeno="Jan"), stav=StavZakazky.objects.create(nazev="Připraveno k vyzvednutí"))
         ProvedenyUkon.objects.create(zakazka=self.z, typ_ukonu=TypUkonu.objects.create(nazev="Diagnostika"), cena=Decimal("500"), sazba_dph=Decimal("21"))
 
@@ -1935,3 +1935,162 @@ class PravidlaHeslaTest(TestCase):
         r = self.client.post(reverse("create", args=["zamestnanec"]), {"jmeno": "Petr", "prijmeni": "Novák", "aktivni": "on", "ucet_aktivni": "on",
                                                                       "ucet_jmeno": "petr", "ucet_heslo": "heslo1234", "ucet_heslo2": "heslo1234"})
         self.assertEqual(r.status_code, 200); self.assertContains(r, "velké písmeno"); self.assertFalse(Zamestnanec.objects.filter(prijmeni="Novák").exists())
+
+
+class OpravyZAudituTest(TestCase):
+    """Opravy nálezů z E2E auditu (2. 12. 2026): K2–K7, S6, S8, S9 a S13. K1 (gunicorn) a K8 (logování) jsou v konfiguraci."""
+    def setUp(self):
+        from .models import StavZakazky, Zakazka, TypUkonu, Material, SazbaDPH
+        self.firma, _ = NastaveniFirmy.objects.get_or_create(nazev_firmy="Servis", defaults={"vychozi_dph": Decimal("21")})
+        self.admin = User.objects.create_user("admin", password="x", is_staff=True); self.client.force_login(self.admin)
+        self.k = Zakaznik.objects.create(jmeno="Tonda")
+        self.z = Zakazka.objects.create(zakaznik=self.k, stav=StavZakazky.objects.get_or_create(nazev="Nová")[0])
+        self.t = TypUkonu.objects.create(nazev="Oprava"); self.m = Material.objects.create(nazev="Ložisko"); self.s21 = SazbaDPH.objects.create(sazba=Decimal("21"))
+
+    # K1, K8
+    def test_k1_gunicorn_vlaknove_workery(self):
+        from django.conf import settings
+        sh = (settings.BASE_DIR / "docker-entrypoint.sh").read_text(encoding="utf-8")
+        self.assertIn("--worker-class gthread", sh); self.assertIn("--timeout 120", sh)
+
+    def test_k8_chyby_se_loguji_do_konzole(self):
+        from django.conf import settings
+        self.assertIn("console", settings.LOGGING["loggers"]["django"]["handlers"])
+
+    # K2
+    def test_k2_necislene_id_v_adrese(self):
+        for url in ("/nabidka/nahled/?zakazka=abc", "/nabidka/z-zakazky/?zakazka=abc", "/faktura/z-zakazky/?zakazka=abc", "/objednavka/z-zakazky/?zakazka=abc",
+                    "/objednavka/z-zakazky/?zakaznik=abc", "/zarizeni/novy/?zakazka=abc", "/platba/novy/?zakazka=abc"):
+            self.assertIn(self.client.get(url).status_code, (200, 302), url)
+        self.assertEqual(self.client.post("/nabidka/z-zakazky/", {"zakazka": "abc"}).status_code, 200)
+
+    # K3
+    def test_k3_kalendar_na_krajnich_datech(self):
+        for q in ("d=9999-12-15", "d=0001-01-03", "v=week&d=9999-12-31", "v=day&d=9999-12-31", "v=week&d=0001-01-01"):
+            self.assertEqual(self.client.get("/kalendar/?" + q).status_code, 200, q)
+
+    # K4
+    def _nova(self, **data):
+        from .models import Zakazka
+        pred = Zakazka.objects.count()
+        r = self.client.post(reverse("zakazka_nova"), {"zakaznik": self.k.pk, **data})
+        return r, Zakazka.objects.count() - pred
+
+    def test_k4_neplatny_vstup_zakazkoveho_listu(self):
+        from .models import KontaktniOsoba
+        ko = KontaktniOsoba.objects.create(jmeno="Pepa")
+        for data in ({"datum_prijeti": "2026-13-45T10:00"}, {"ukon_typ": "999999", "ukon_cena": "10", "ukon_dph": "21"}, {"mat_id": "999999", "mat_mn": "1", "mat_cena": "10", "mat_dph": "21"},
+                     {"ukon_typ": self.t.pk, "ukon_cena": "99999999999999", "ukon_dph": "21"}, {"kontakt": ko.pk, "kontakt_role": "Hacker"}):
+            r, nove = self._nova(**data)
+            self.assertEqual(r.status_code, 200, data); self.assertContains(r, "alert-danger"); self.assertEqual(nove, 0, data)
+
+    def test_k4_neexistujici_prijal_se_preskoci(self):
+        r, nove = self._nova(prijal="999999")
+        self.assertEqual(r.status_code, 302); self.assertEqual(nove, 1)
+
+    def test_k4_platna_zakazka_se_ulozi(self):
+        from .models import Zakazka
+        r, nove = self._nova(ukon_typ=self.t.pk, ukon_cena="500", ukon_dph="21", mat_id=self.m.pk, mat_mn="2", mat_cena="75", mat_dph="21")
+        self.assertEqual(nove, 1); o = Zakazka.objects.latest("pk")
+        self.assertEqual(o.provedenyukon_set.get().cena, Decimal("500")); self.assertEqual(o.pouzitymaterial_set.get().mnozstvi, Decimal("2"))
+
+    # K5
+    def test_k5_sazba_dph_mimo_rozsah(self):
+        for v in ("150", "-1"):
+            r = self.client.post(reverse("create", args=["sazbadph"]), {"sazba": v})
+            self.assertEqual(r.status_code, 200, v); self.assertContains(r, "Sazba DPH musí být mezi 0 a 100 %.")
+        s = self.s21
+        r = self.client.post(reverse("edit", args=["sazbadph", s.pk]), {"sazba": "150", "aktivni": "on"})
+        self.assertEqual(r.status_code, 200); s.refresh_from_db(); self.assertEqual(s.sazba, Decimal("21"))
+
+    # K6
+    def test_k6_prazdnou_zakazku_lze_smazat(self):
+        from .models import KalendarUdalost, Zakazka
+        self.assertTrue(KalendarUdalost.objects.filter(zakazka=self.z, automaticka=True).exists())
+        self.client.post(reverse("delete", args=["zakazka", self.z.pk]))
+        self.assertFalse(Zakazka.objects.filter(pk=self.z.pk).exists()); self.assertFalse(KalendarUdalost.objects.filter(zakazka_id=self.z.pk).exists())
+        self.assertEqual(self.client.get(reverse("detail", args=["zakazka", self.z.pk])).status_code, 404)
+
+    def test_k6_zakazka_s_fakturou_zustane(self):
+        from .models import HistorieZmen, KalendarUdalost, Zakazka
+        Faktura.objects.create(zakaznik=self.k).zakazky.add(self.z)
+        Faktura.objects.get().platba_set.create(zakazka=self.z, stav="Čeká na zaplacení")  # platba drží zakázku (PROTECT)
+        n = KalendarUdalost.objects.filter(zakazka=self.z).count()
+        r = self.client.post(reverse("delete", args=["zakazka", self.z.pk]), follow=True)
+        self.assertContains(r, "nelze smazat"); self.assertTrue(Zakazka.objects.filter(pk=self.z.pk).exists())
+        self.assertEqual(KalendarUdalost.objects.filter(zakazka=self.z).count(), n)
+        self.assertFalse(HistorieZmen.objects.filter(akce="Smazání", id_objektu=self.z.pk).exists())
+
+    # K7
+    def test_k7_zarizeni_s_neexistujicim_zakaznikem(self):
+        from .models import Zarizeni
+        r = self.client.post(reverse("lookup_new", args=["zarizeni"]), {"dep": "999999", "vyrobce": "Makita", "typ": "HR", "seriove_cislo": "X1"})
+        self.assertEqual(r.status_code, 400); self.assertContains(r, "Nejdřív vyberte zákazníka", status_code=400); self.assertFalse(Zarizeni.objects.exists())
+
+    # S6
+    def test_s6_zaporne_castky_a_dph_mimo_rozsah(self):
+        from .models import Platba, PouzityMaterial, ProvedenyUkon
+        r = self.client.post(reverse("create", args=["provedenyukon"]), {"zakazka": self.z.pk, "typ_ukonu": self.t.pk, "cena": "-5", "sazba_dph": "21"})
+        self.assertEqual(r.status_code, 200)
+        r = self.client.post(reverse("create", args=["provedenyukon"]), {"zakazka": self.z.pk, "typ_ukonu": self.t.pk, "cena": "5", "sazba_dph": "jina", "sazba_dph_jina": "500"})
+        self.assertContains(r, "Sazba DPH musí být mezi 0 a 100 %.")
+        r = self.client.post(reverse("create", args=["pouzitymaterial"]), {"zakazka": self.z.pk, "material": self.m.pk, "mnozstvi": "-3", "jednotkova_cena": "10", "sazba_dph": "21"})
+        self.assertContains(r, "Množství musí být větší než 0.")
+        r = self.client.post(reverse("create", args=["platba"]) + f"?zakazka={self.z.pk}", {"castka": "-1000", "zpusob": "Hotově", "datum_zaplaceni": "2026-12-02T10:00"})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(ProvedenyUkon.objects.exists()); self.assertFalse(PouzityMaterial.objects.exists()); self.assertFalse(Platba.objects.exists())
+        for data in ({"ukon_typ": self.t.pk, "ukon_cena": "-5000", "ukon_dph": "21"}, {"ukon_typ": self.t.pk, "ukon_cena": "100", "ukon_dph": "999"},
+                     {"mat_id": self.m.pk, "mat_mn": "-3", "mat_cena": "10", "mat_dph": "21"}):
+            r, nove = self._nova(**data); self.assertContains(r, "alert-danger"); self.assertEqual(nove, 0, data)
+
+    # S8
+    def _vydavana(self):
+        from .models import StavZakazky, Zakazka
+        return Zakazka.objects.create(zakaznik=self.k, stav=StavZakazky.objects.get_or_create(nazev="Připraveno k vyzvednutí")[0])
+
+    def test_s8_technik_nezapise_platbu(self):
+        from .models import Platba
+        self.client.force_login(uzivatel("tech", "Technik")); z = self._vydavana()
+        r = self.client.get(reverse("plocha", args=[z.pk])); self.assertNotContains(r, 'id="bm-pl-ano"'); self.assertNotContains(r, 'name="castka"')
+        r = self.client.post(reverse("stav_akce", args=[z.pk]), {"akce": "vydat", "platba": "na_miste", "castka": "100", "zpusob": "Hotově"}, follow=True)
+        self.assertContains(r, "Faktury a platby"); z.refresh_from_db(); self.assertEqual(z.stav.nazev, "Připraveno k vyzvednutí")
+        self.client.post(reverse("stav_akce", args=[z.pk]), {"akce": "vydat", "platba": ""})
+        z.refresh_from_db(); self.assertEqual(z.stav.nazev, "Vydáno")  # vydat bez platby smí
+        self.client.post(reverse("stav_akce", args=[z.pk]), {"akce": "zaplaceno", "castka": "123", "zpusob": "Hotově"})
+        self.assertFalse(Platba.objects.exists())
+        self.assertNotContains(self.client.get(reverse("plocha", args=[z.pk])), "Zapsat platbu na místě")
+
+    def test_s8_administrativa_platbu_zapise(self):
+        from .models import Platba
+        self.client.force_login(uzivatel("kancl", "Administrativa")); z = self._vydavana()
+        self.client.post(reverse("stav_akce", args=[z.pk]), {"akce": "vydat", "platba": "na_miste", "castka": "100", "zpusob": "Hotově"})
+        z.refresh_from_db(); self.assertEqual(z.stav.nazev, "Vydáno"); self.assertEqual(Platba.objects.get().castka, Decimal("100"))
+
+    # S9
+    def test_s9_nastaveni_firmy_jen_upravit(self):
+        url = reverse("delete", args=["nastavenifirmy", self.firma.pk])
+        self.client.get(url); self.client.post(url)
+        self.assertTrue(NastaveniFirmy.objects.filter(pk=self.firma.pk).exists())
+        r = self.client.get(reverse("create", args=["nastavenifirmy"])); self.assertRedirects(r, reverse("nastaveni_firma"), fetch_redirect_response=False)
+        self.client.post(reverse("create", args=["nastavenifirmy"]), {"nazev_firmy": "Druhá", "mena": "CZK"})
+        self.assertEqual(NastaveniFirmy.objects.count(), 1)
+        self.assertRedirects(self.client.get(reverse("list", args=["nastavenifirmy"])), reverse("nastaveni_firma"), fetch_redirect_response=False)
+        r = self.client.get(reverse("detail", args=["nastavenifirmy", self.firma.pk])); self.assertNotContains(r, url)
+        self.assertContains(r, reverse("edit", args=["nastavenifirmy", self.firma.pk]))
+        r = self.client.post(reverse("edit", args=["nastavenifirmy", self.firma.pk]), {"nazev_firmy": "Servis 2", "mena": "CZK", "vychozi_dph": "21"})
+        self.firma.refresh_from_db(); self.assertEqual(self.firma.nazev_firmy, "Servis 2")
+
+    # S13
+    def test_s13_chybove_zpravy_sablon_jsou_escapovane(self):
+        from unittest import mock
+        from .sablony import isdoc as isdoc_mod
+        from .views_sablony import _obsah
+        zly = "<img src=x onerror=alert(1)>"
+        s = mock.Mock(); s.__str__ = mock.Mock(return_value=zly)
+        with mock.patch("core.views_sablony.renderery.renderer", return_value=mock.Mock(nahled=mock.Mock(side_effect=ValueError(zly)))):
+            t = _obsah(s, None, {}).content.decode()
+        self.assertNotIn("<img", t); self.assertIn("&lt;img", t)
+        f = Faktura.objects.create(zakaznik=self.k)
+        with mock.patch.object(isdoc_mod, "faktura_isdoc", side_effect=isdoc_mod.NeplatneISDOC(zly)):
+            t = self.client.get(reverse("dokument_isdoc", args=["faktura", f.pk])).content.decode()
+        self.assertNotIn("<img", t); self.assertIn("&lt;img", t)

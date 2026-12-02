@@ -54,6 +54,7 @@ VYCHOZI_ROLE = "Zaměstnanec"
 # tabulky (slug modelu) podle toho, které oprávnění je potřeba
 T_NASTAVENI = {"nastavenifirmy", "sazbadph", "zamestnanec", "role", "opravneni", "stavzakazky", "typukonu", "material", "dodavatel", "historiezmen",
                "ciselnarada", "sablonadokumentu"}
+JEN_UPRAVA = {"nastavenifirmy"}  # jediný záznam: jde jen upravit; smazání a založení druhého pohled přesměruje na úpravu a tlačítka se nezobrazí (smi)
 T_NABIDKY = {"nabidka", "polozkanabidky", "objednavka"}
 T_FAKTURY = {"faktura", "polozkafaktury", "platba", "prijatafaktura"}
 T_ZAKAZNICI = {"zakaznik", "kontaktniosoba", "zakaznikkontakt", "zarizeni"}
@@ -153,6 +154,7 @@ def smi(user, url):
     try: m = resolve(urlsplit(str(url)).path)
     except Resolver404: return True
     if m.app_name == "admin": return bool(user.is_staff)
+    if m.view_name in ("create", "delete") and m.kwargs.get("slug") in JEN_UPRAVA: return False  # nikdo, ani administrátor
     return smi_stranku(user, m.view_name, m.kwargs)
 
 

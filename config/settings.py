@@ -74,3 +74,7 @@ WHITENOISE_USE_FINDERS = True  # styly a skripty fungují i bez collectstatic (s
 if os.getenv("HTTPS") == "1":
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Chyby serveru (500) a varování Djanga do výstupu procesu, tedy do „docker logs“ (bez toho se výjimky při DEBUG=0 nikde neobjeví)
+LOGGING = {"version": 1, "disable_existing_loggers": False,
+           "handlers": {"console": {"class": "logging.StreamHandler"}},
+           "loggers": {"django": {"handlers": ["console"], "level": "WARNING"}}}
