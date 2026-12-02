@@ -229,6 +229,7 @@ def _objekt(kod, pk):
 
 
 def _chyba_html(text):
+    """Chybová stránka v náhledu dokumentu. `text` je HTML: údaje od uživatele a texty výjimek se do něj vkládají jen přes escape()."""
     return HttpResponse(f'<!doctype html><meta charset="utf-8"><div style="font:15px Arial;padding:30px;color:#842029;background:#f8d7da">{text}</div>',
                         content_type="text/html; charset=utf-8")
 
@@ -239,11 +240,11 @@ def _obsah(s, t, data, jako_pdf=False):
     try:
         ct, body = ("application/pdf", r.pdf(s, t, data)) if jako_pdf else r.nahled(s, t, data)
     except prevod.ChybiLibreOffice as e:
-        return _chyba_html(f"{e}<br><br>Mezitím můžete použít šablonu ve formátu HTML (tlačítko Změnit šablonu).")
+        return _chyba_html(f"{escape(e)}<br><br>Mezitím můžete použít šablonu ve formátu HTML (tlačítko Změnit šablonu).")
     except prevod.PrevodSeNepovedl as e:
         return _chyba_html(f"LibreOffice je nainstalovaný, ale převod se tentokrát nepovedl. Zkuste stránku obnovit (F5).<br><small>{escape(e)}</small>")
     except Exception as e:
-        return _chyba_html(f"Dokument se nepodařilo vytvořit ze šablony „{s}“: {e}")
+        return _chyba_html(f"Dokument se nepodařilo vytvořit ze šablony „{escape(s)}“: {escape(e)}")
     resp = HttpResponse(body, content_type=ct)
     if ct == "application/pdf": resp["Content-Disposition"] = "inline"
     return resp
@@ -301,7 +302,7 @@ def dokument_isdoc(request, typ, pk):
     try:
         obsah = isdoc.faktura_isdoc(o)
     except isdoc.NeplatneISDOC as e:
-        return _chyba_html(f"Fakturu se nepodařilo převést do formátu ISDOC: {e}")
+        return _chyba_html(f"Fakturu se nepodařilo převést do formátu ISDOC: {escape(e)}")
     r = HttpResponse(obsah, content_type="application/xml; charset=utf-8")
     r["Content-Disposition"] = f'attachment; filename="{t.nazev_souboru(o) or "faktura"}.isdoc"'
     return r

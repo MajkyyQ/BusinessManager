@@ -23,11 +23,11 @@
 <p class="small text-muted">Zapíše platbu, kterou zákazník zaplatil při vyzvednutí bez faktury.</p>
 {% else %}<h5 id="bm-vydat-t">Vydat zakázku {{ z.cislo_zakazky }} zákazníkovi</h5>
 <p class="small text-muted mb-2">Stav zakázky se změní na Vydáno a zapíše se do historie.</p>
-{% if zapl %}<input type="hidden" name="platba" value="">{% else %}
+{% if zapl or not smi_platit %}<input type="hidden" name="platba" value="">{% if not zapl %}<p class="small">Platbu na místě zapíše kolega s oprávněním „Faktury a platby“.</p>{% endif %}{% else %}
 {% if ma_fakturu %}<p class="small">K zakázce je vystavena faktura – její platbu označíte tlačítkem <b>Zaplaceno</b> v detailu faktury.</p>{% endif %}
 <div class="form-check"><input class="form-check-input" type="radio" name="platba" value="na_miste" id="bm-pl-ano" {% if not ma_fakturu %}checked{% endif %}><label class="form-check-label" for="bm-pl-ano">Zaplaceno na místě bez faktury (hotově, QR kódem, kartou)</label></div>
 <div class="form-check mb-2"><input class="form-check-input" type="radio" name="platba" value="" id="bm-pl-ne" {% if ma_fakturu %}checked{% endif %}><label class="form-check-label" for="bm-pl-ne">Bez platby na místě (fakturuje se, záruka, zdarma)</label></div>{% endif %}{% endif %}
-{% if not zapl %}<div class="row g-2 mb-2" id="bm-pl-pole"><div class="col-6"><label class="form-label small mb-0" for="bm-pl-castka">Částka (Kč)</label><input class="form-control" id="bm-pl-castka" name="castka" inputmode="decimal" value="{% if k_zaplaceni %}{{ k_zaplaceni|floatformat:'-2' }}{% endif %}"></div>
+{% if not zapl and smi_platit %}<div class="row g-2 mb-2" id="bm-pl-pole"><div class="col-6"><label class="form-label small mb-0" for="bm-pl-castka">Částka (Kč)</label><input class="form-control" id="bm-pl-castka" name="castka" inputmode="decimal" value="{% if k_zaplaceni %}{{ k_zaplaceni|floatformat:'-2' }}{% endif %}"></div>
 <div class="col-6"><label class="form-label small mb-0" for="bm-pl-zpusob">Způsob platby</label><select class="form-select" id="bm-pl-zpusob" name="zpusob">{% for x in zpusoby_na_miste %}<option>{{ x }}</option>{% endfor %}</select></div>
 <div class="col-12"><input class="form-control form-control-sm" name="poznamka" placeholder="Poznámka (nepovinné), např. poplatek za diagnostiku" maxlength="500"></div>
 {% if obrazky_platby %}<div class="col-12 text-center" id="bm-pl-obr" hidden><img alt="Platba pro zákazníka" title="Kliknutím zvětšíte" style="width:100%;max-width:240px;cursor:zoom-in;background:#fff" onclick="this.style.maxWidth=this.style.maxWidth==='240px'?'min(80vh,100%)':'240px'">
