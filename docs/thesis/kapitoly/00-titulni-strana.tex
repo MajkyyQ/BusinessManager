@@ -38,11 +38,22 @@ Studijní program:       & \program\\
 \end{center}
 
 \cleardoublepage
-\thispagestyle{empty}
-
-\afterpage{\nopagecolor}
-~
-\clearpage
+% ---------------------------------------------------------------------------
+% ZADÁNÍ PRÁCE (v oficiální šabloně jsou na tomto místě dvě žluté stránky)
+% Text ze šablony:
+%   Namísto žlutých stránek vložte digitálně podepsané zadání kvalifikační
+%   práce poskytnuté vedoucím katedry.
+%   Zadání musí zaujímat právě dvě strany.
+%   Zadání je nutno vložit jako PDF pomocí některého nástroje, který umožňuje
+%   editaci dokumentů (se zachováním elektronického podpisu).
+%   V Linuxe lze například použít příkaz pdftk.
+%
+% Soubor zadani.pdf (ve stejné složce jako ki-thesis.tex) je zatím jen
+% ZKUŠEBNÍ (2 strany náhodného textu). Nahraďte ho podepsaným zadáním se
+% stejným názvem souboru, nic dalšího se měnit nemusí.
+% Zadání začíná na liché (pravé) straně, hned za titulní stranou.
+% ---------------------------------------------------------------------------
+\includepdf[pages=-]{zadani.pdf}
 
 \thispagestyle{empty} 
 {\bfseries Prohlášení}
