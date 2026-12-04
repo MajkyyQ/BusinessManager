@@ -134,7 +134,7 @@ a automatizovanou tvorbu faktur
 
 % nastavení pro záhlaví (co nelze udělat v cls souboru)
 
-\renewcommand{\chaptermark}[1]{\markboth{\arabic{chapter}. #1}{}}
+\renewcommand{\chaptermark}[1]{\markboth{\ifnum\value{chapter}>0 \thechapter. \fi #1}{}}
 \pagestyle{fancy}
 
 % nastavení odkazů

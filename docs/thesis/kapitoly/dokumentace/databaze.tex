@@ -10,7 +10,7 @@ Databáze je jediným místem, kde jsou uložena data aplikace. Soubory (fotogra
 
 \begin{itemize}
 \item Každá tabulka má primární klíč \texttt{id}, cizí klíče se ukládají do sloupců s~příponou \texttt{\_id} a~u~každého je určeno chování při smazání odkazovaného záznamu (\texttt{PROTECT}, \texttt{CASCADE}, \texttt{SET\_NULL}). Databáze sama hlídá, aby cizí klíč neodkazoval na neexistující záznam (viz oddíl~\ref{sec:principy-odchylky}).
-\item Vazby M:N realizují vazební tabulky se dvěma cizími klíči, například \path{core_zakazka_zarizeni}.
+\item Vazby M:N realizují vazební tabulky se dvěma cizími klíči, například \mbox{\path{core_zakazka_zarizeni}}.
 \item Peněžní částky se ukládají jako desetinná čísla s~pevnou přesností (\texttt{DecimalField}), aby nevznikaly zaokrouhlovací chyby. Ceny položek dokladů se zaokrouhlují na haléře matematicky, tedy polovina nahoru (například 3,025~Kč na 3,03~Kč), a~to stejně v~aplikaci, v~tištěném dokladu i~v~exportu do formátu \zk{ISDOC}, takže se částky nikde neliší. Datum a~čas se ukládá v~\zk{UTC}.
 \item Záznamy číselníků a~evidence mají sloupec \texttt{aktivni}; smazání v~aplikaci je jen deaktivace, takže historické zakázky a~doklady zůstávají úplné.
 \item Schéma obsahuje kromě klíčů i~omezení \texttt{UNIQUE} a~\texttt{CHECK} (tabulka~\ref{tab:principy-omezeni}). Formuláře je kontrolují už před uložením a~zobrazí srozumitelné hlášení.

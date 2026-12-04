@@ -30,10 +30,11 @@ Tabulky aplikace neobsahují množinové atributy. Vícehodnotové údaje, např
 
 Tabulka~\ref{tab:principy-omezeni} ukazuje, jak jsou tato omezení použita v~aplikaci. Omezení jsou deklarována v~modelech a~Django je převádí do databázového schématu. Formuláře aplikace je kontrolují už před uložením, takže uživatel dostane srozumitelné hlášení místo chyby databáze.
 
-\begin{longtable}{p{0.20\textwidth}p{0.72\textwidth}}
-\caption{Integritní omezení v~databázi aplikace}\label{tab:principy-omezeni}\\
-\hline \textbf{Druh omezení} & \textbf{Použití v~aplikaci} \\ \hline\endfirsthead
-\hline \textbf{Druh omezení} & \textbf{Použití v~aplikaci} \\ \hline\endhead
+\begin{table}[H]
+\centering
+\caption{Integritní omezení v~databázi aplikace}\label{tab:principy-omezeni}
+\begin{tabular}{p{0.20\textwidth}p{0.72\textwidth}}
+\hline \textbf{Druh omezení} & \textbf{Použití v~aplikaci} \\ \hline
 PRIMARY KEY & sloupec \texttt{id} v~každé tabulce \\
 UNIQUE & číslo zakázky, nabídky a~faktury; druh dokladu v~číselné řadě; kód oprávnění; dvojice (dodavatel, číslo faktury dodavatele); dvojice (zákazník, kontaktní osoba); trojice (zakázka, kontaktní osoba, role) \\
 NOT NULL & cizí klíče s~úplnou účastí (zákazník zakázky, zařízení a~dokladu), názvy v~číselnících, popis položky dokladu \\
@@ -41,7 +42,8 @@ CHECK -- výčet & typ zákazníka, role kontaktní osoby, stav a~způsob platby
 CHECK --\newline podmínka & zákazník musí mít vyplněné jméno nebo firmu; sazba DPH v~rozsahu 0--100~\%; datum zaplacení přijaté faktury jen u~zaplacené faktury; konec události kalendáře nesmí být dřív než její začátek \\
 FOREIGN KEY & všechny vazby mezi tabulkami; chování při smazání PROTECT (odmítnutí), CASCADE (např. položky dokladu) nebo SET NULL \\
 \hline
-\end{longtable}
+\end{tabular}
+\end{table}
 
 \subsection{Datové typy}
 
@@ -70,7 +72,7 @@ Aplikace obě doporučení z~oddílu~\ref{sec:principy-sql-injection} splňuje:
 
 Hesla se v~databázi neukládají jako text. Django přesně takto postupuje a~ve výchozím nastavení používá algoritmus \zk{PBKDF2} s~hašovací funkcí \zk{SHA}-256 a~náhodnou solí \cite{django-hesla}. Omezení znaků, které smí uživatel zadat do jména nebo hesla, se jako ochrana proti \zk{SQL} injection nepoužívá. Přihlašovací jméno je omezené jen tím, co povoluje Django: písmena, číslice a~znaky \texttt{@~.~+~-~\_}.
 
-Odolnost aplikace ověřují automatické testy (třída \texttt{SQLInjectionTest} v~souboru \path{core/tests.py}). Testy zkoušejí přihlášení s~devíti typickými útočnými řetězci, například \texttt{' OR '1'='1}, \texttt{admin'-{}-} nebo \texttt{'; DROP TABLE auth\_user; -{}-}, ve jménu, v~hesle i~v~obou polích zároveň. Žádný pokus uživatele nepřihlásí a~tabulka uživatelů zůstane beze změny. Testy dále ověřují, že heslo obsahující uvozovky a~pomlčky funguje jako běžné heslo a~že útočné řetězce ve vyhledávání ani v~parametru řazení nevrátí cizí data ani nezpůsobí chybu. Testy prošly v~databázi SQLite i~PostgreSQL.
+Odolnost aplikace ověřují automatické testy (třída \texttt{SQLInjectionTest} v~souboru \mbox{\path{core/tests.py}}). Testy zkoušejí přihlášení s~devíti typickými útočnými řetězci, například \texttt{' OR '1'='1}, \texttt{admin'-{}-} nebo \texttt{'; DROP TABLE auth\_user; -{}-}, ve jménu, v~hesle i~v~obou polích zároveň. Žádný pokus uživatele nepřihlásí a~tabulka uživatelů zůstane beze změny. Testy dále ověřují, že heslo obsahující uvozovky a~pomlčky funguje jako běžné heslo a~že útočné řetězce ve vyhledávání ani v~parametru řazení nevrátí cizí data ani nezpůsobí chybu. Testy prošly v~databázi SQLite i~PostgreSQL.
 
 \section{Odchylky od doporučení a~jejich zdůvodnění}\label{sec:principy-odchylky}
 

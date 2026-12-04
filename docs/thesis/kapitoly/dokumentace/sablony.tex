@@ -39,7 +39,7 @@ Průběh od nahrání šablony po vytvoření PDF ukazuje obrázek~\ref{fig:sabl
 
 \subsection{Typy dokumentů a~data dokumentu}
 
-Pro každý typ dokumentu (zakázkový list, nabídka, faktura) definuje modul \path{core/sablony/typy.py} katalog asi osmdesáti polí, která lze do šablony vložit. Pole mají klíč ve tvaru \texttt{skupina.nazev} (například \texttt{zakaznik.ico}), druh hodnoty (text, číslo, peníze, datum, obrázek), podle kterého se hodnota formátuje, a~synonyma, podle kterých je lze najít v~šabloně bez značek. Kromě jednoduchých polí existují tři seznamy opakujících se řádků: položky dokladu, materiál a~práce. Metoda \texttt{data()} typu dokumentu sestaví z~objektu v~databázi data, která mají vždy stejný tvar, nezávislý na typu dokumentu i~na formátu šablony (výpis~\ref{lst:data}).
+Pro každý typ dokumentu (zakázkový list, nabídka, faktura) definuje modul \mbox{\path{core/sablony/typy.py}} katalog asi osmdesáti polí, která lze do šablony vložit. Pole mají klíč ve tvaru \texttt{skupina.nazev} (například \texttt{zakaznik.ico}), druh hodnoty (text, číslo, peníze, datum, obrázek), podle kterého se hodnota formátuje, a~synonyma, podle kterých je lze najít v~šabloně bez značek. Kromě jednoduchých polí existují tři seznamy opakujících se řádků: položky dokladu, materiál a~práce. Metoda \texttt{data()} typu dokumentu sestaví z~objektu v~databázi data, která mají vždy stejný tvar, nezávislý na typu dokumentu i~na formátu šablony (výpis~\ref{lst:data}).
 
 \begin{lstlisting}[showstringspaces=false, columns=fullflexible, keepspaces=true, basicstyle=\footnotesize\ttfamily, caption={Tvar dat dokumentu (zkráceno)}, label={lst:data}]
 {"pole": {"dokument.cislo": "001-27-10/2026",
